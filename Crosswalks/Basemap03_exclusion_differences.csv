@@ -1,0 +1,12 @@
+"Value1","C_01","description","full_SN_ModelClass","supplementary_SN_ModelClass","different_after_Both_to_Rich","full_comments","supplementary_comments","source_area_ha"
+85,20610700,"Beech","Exclude","ForestDryBoth",TRUE,"","",21104.56
+24,50991900,"Wetland","Exclude","OpenWetBoth",TRUE,"Could be other open, closed and rich/poor. If small area then consider excluding. ","Could be other open, closed and rich/poor. If small area then consider excluding. ",2671.37
+32,10320800,"Beach","Exclude","OpenDryBoth",TRUE,"Are unlikely to develop on former field transformed to nature. Hence, could potentially be excluded. ","Are unlikely to develop on former field transformed to nature. Hence, could potentially be excluded. ",1151.57
+830,10220200,"Tank track","Exclude","OpenDryBoth",TRUE,"","",659.2
+444,40122000,"Perennial vegetation of stony banks","Exclude","OpenDryRich",TRUE,"Are unlikely to develop on former field transformed to nature. Hence, could potentially be excluded. ","Are unlikely to develop on former field transformed to nature. Hence, could potentially be excluded. ",611.41
+345,40714000,"Transition mires and quaking bogs","Exclude","OpenWetBoth",TRUE,"There are both a nutrient poor and nutrient rich version. Both unlikely to develop on transformed agricultural land, hence suggested to be excluded.","There are both a nutrient poor and nutrient rich version. Both unlikely to develop on transformed agricultural land, hence suggested to be excluded.",605.93
+767,20230000,"Fire break","Exclude","OpenDryBoth",TRUE,"","",402.8
+489,40123000,"Vegetated sea cliffs of the Atlantic and Baltic coasts","Exclude","OpenDryBoth",TRUE,"","",205.82
+884,40121000,"Annual vegetation of drift lines","Exclude","OpenDryRich",TRUE,"Are unlikely to develop on former field transformed to nature. Hence, could potentially be excluded. ","Are unlikely to develop on former field transformed to nature. Hence, could potentially be excluded. ",46
+1488,40822000,"Siliceous rocky slopes with chasmophytic vegetation","Exclude","OpenDryBoth",TRUE,"","",11.72
+510,10320200,"Open area","Exclude","OpenDryBoth",TRUE,"Unclear how this is managed, is it biological grasland (overdrev) or just permanent grass covered areas with with either intense or extensive argiculture. Suggest excluding. ","Unclear how this is managed, is it biological grasland (overdrev) or just permanent grass covered areas with with either intense or extensive argiculture. Suggest excluding. ",7.45

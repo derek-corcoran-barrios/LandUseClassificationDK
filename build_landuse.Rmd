@@ -12,13 +12,17 @@ params:
   subclasses_file: "Datasets/Subclasses.tif"
   markblokkort_file: "Datasets/Rast_markblokkort_Croped.tif"
   markblokkort_field: "MB_TYPE"
-  output_dir: "FinalLayers/Basemap03"
+  output_dir: "FinalLayers/Legacy"
   basemap_version: "03"
-  intermediate_dir: "Intermediates/landuse"
+  intermediate_dir: "Intermediates/Legacy"
   checkpoint_revision: "national-v2"
   input_fingerprint: "metadata"
   run_checkpoint_smoke_test: true
   forest_nature_rule: "subclasses_skovnatur"
+  classification_status: "legacy"
+  mark_reference_year: 2021
+  sample_cells: 0
+  prepare_only: false
   agriculture_numeric_codes: ""
   overwrite: false
 ---
@@ -40,8 +44,8 @@ knitr::opts_chunk$set(
 )
 
 required_packages <- c(
-  "terra", "foreign", "dplyr", "readr", "stringr", "tibble", "knitr",
-  "digest"
+  "terra", "foreign", "dplyr", "readr", "tibble", "knitr",
+  "digest", "sf", "jsonlite"
 )
 
 missing_packages <- setdiff(
@@ -60,7 +64,12 @@ if (length(missing_packages) > 0L) {
 library(terra)
 library(dplyr)
 
-terra::terraOptions(progress = 1L, threads = 1L)
+source("scripts/config.R", local = TRUE)
+source("scripts/classification_tables.R", local = TRUE)
+source("scripts/raster_processing.R", local = TRUE)
+dir.create("Intermediates/terra", recursive = TRUE, showWarnings = FALSE)
+terra::terraOptions(progress = 0L, memfrac = 0.2, memmax = 1.5, threads = 1L,
+                    tempdir = normalizePath("Intermediates/terra"))
 
 if (!params$input_fingerprint %in% c("metadata", "md5")) {
   stop("`input_fingerprint` must be 'metadata' or 'md5'.", call. = FALSE)
@@ -88,18 +97,14 @@ landuse_legend <- tibble::tribble(
    12, "Other",                "non_nature"
 )
 
+landuse_legend$colour <- c("#1B4332", "#176B71", "#40916C", "#43A39D",
+                           "#9E7737", "#5178B1", "#B59644", "#83BCC8",
+                           "#E6C87B", "#A8474B", "#747F55", "#D6D8DA")
+
 nature_codes <- stats::setNames(
   landuse_legend$id[landuse_legend$role == "nature"],
   landuse_legend$class[landuse_legend$role == "nature"]
 )
-
-code_for <- function(class_name) {
-  out <- landuse_legend$id[match(class_name, landuse_legend$class)]
-  if (length(out) != 1L || is.na(out)) {
-    stop("Unknown land-use class: ", class_name, call. = FALSE)
-  }
-  out
-}
 
 knitr::kable(landuse_legend)
 ```
@@ -129,24 +134,21 @@ align_categorical <- function(x, template) {
   # The destination grid supplies the extent. Do not crop with coordinates
   # from another CRS before transforming the source.
   if (!terra::compareGeom(x, template, stopOnError = FALSE)) {
-    x <- terra::project(x, template, method = "near")
+    path <- tempfile(tmpdir = terra::terraOptions(print = FALSE)$tempdir, fileext = ".tif")
+    x <- if (terra::same.crs(x, template)) {
+      terra::resample(x, template, method = "near", filename = path,
+                      wopt = list(datatype = terra::datatype(x), gdal = "COMPRESS=DEFLATE"))
+    } else {
+      terra::project(x, template, method = "near", filename = path,
+                     wopt = list(datatype = terra::datatype(x), gdal = "COMPRESS=DEFLATE"))
+    }
   }
 
   if (!terra::compareGeom(x, template, stopOnError = FALSE)) {
     stop("A categorical input could not be aligned to Basemap.", call. = FALSE)
   }
 
-  terra::mask(x, template)
-}
-
-count_true <- function(x) {
-  as.numeric(
-    terra::global(
-      terra::ifel(!is.na(x) & x, 1, 0),
-      fun = "sum",
-      na.rm = TRUE
-    )[1, 1]
-  )
+  x
 }
 
 read_agriculture_mask <- function(
@@ -199,22 +201,7 @@ read_agriculture_mask <- function(
     return(agriculture %in% numeric_codes)
   }
 
-  agriculture <- terra::vect(path)
-  if (!field %in% names(agriculture)) {
-    stop(
-      "The Markblokkort vector must contain `", field, "`.",
-      call. = FALSE
-    )
-  }
-
-  stopifnot(nzchar(terra::crs(agriculture)))
-  agriculture <- agriculture[as.data.frame(agriculture)[[field]] %in% accepted, ]
-  if (nrow(agriculture) == 0L) {
-    stop("No accepted Markblokkort polygons were found.", call. = FALSE)
-  }
-
-  agriculture <- terra::project(agriculture, terra::crs(template))
-  terra::rasterize(agriculture, template, field = 1, background = 0) == 1
+  rasterize_mark(path, template, field)
 }
 ```
 
@@ -241,7 +228,7 @@ input_signature <- function(path) {
   }
   stem <- tools::file_path_sans_ext(path)
   sidecars <- c(
-    paste0(path, c(".aux.xml", ".vat.dbf", ".ovr", ".xml")),
+    paste0(path, c(".aux.xml", ".vat.dbf", ".vat.cpg", ".ovr", ".xml")),
     paste0(stem, c(".prj", ".PRJ", ".tfw", ".TFW", ".wld", ".ige"))
   )
   if (tolower(tools::file_ext(path)) == "shp") {
@@ -264,6 +251,11 @@ input_signature <- function(path) {
   stamp
 }
 
+log_stage <- function(status, name) {
+  cat(format(Sys.time(), tz = "UTC", usetz = TRUE), status, name, "\n",
+      file = file.path(params$intermediate_dir, "stages.log"), append = TRUE)
+}
+
 checkpoint_ref <- function(name) {
   record <- get(name, envir = checkpoint_records, inherits = FALSE)
   list(key = record$key, files = record$files)
@@ -272,7 +264,7 @@ checkpoint_ref <- function(name) {
 checkpoint_stage <- function(
     name, inputs, build, kind = c("raster", "rds"),
     helpers = list(), datatype = "INT1U",
-    category_table = NULL, layer_name = NULL) {
+    category_table = NULL, layer_name = NULL, colours = NULL, cog = FALSE) {
   kind <- match.arg(kind)
   stopifnot(length(name) == 1L, grepl("^[A-Za-z0-9_]+$", name))
   # Hash code text, not source-reference attributes or closure environments:
@@ -288,7 +280,7 @@ checkpoint_stage <- function(
     revision = params$checkpoint_revision,
     terra = as.character(utils::packageVersion("terra")),
     kind = kind, datatype = datatype,
-    categories = category_table, layer_name = layer_name,
+    categories = category_table, layer_name = layer_name, colours = colours, cog = cog,
     inputs = inputs,
     recipe = function_code(build),
     helpers = lapply(helpers, function_code)
@@ -318,11 +310,13 @@ checkpoint_stage <- function(
     if (!is.null(cached)) {
       assign(name, record, envir = checkpoint_records)
       message("[reuse] ", name)
+      log_stage("reuse", name)
       return(cached)
     }
   }
 
   message("[build] ", name)
+  log_stage("build", name)
   dir.create(stage_dir, recursive = TRUE, showWarnings = FALSE)
   artifact_path <- tempfile(
     pattern = paste0(name, "_"), tmpdir = stage_dir,
@@ -334,6 +328,7 @@ checkpoint_stage <- function(
     stopifnot(inherits(value, "SpatRaster"), terra::nlyr(value) == 1L)
     if (!is.null(layer_name)) names(value) <- layer_name
     if (!is.null(category_table)) levels(value) <- category_table
+    if (!is.null(colours)) terra::coltab(value) <- colours
     record$layer_names <- names(value)
     category_tables <- terra::levels(value)
     record$category_table <- if (length(category_tables)) {
@@ -344,6 +339,11 @@ checkpoint_stage <- function(
       gdal = c("COMPRESS=DEFLATE", "TILED=YES", "BIGTIFF=IF_SAFER")
     )
     if (datatype == "INT1U") wopt$NAflag <- 255
+    if (isTRUE(cog)) {
+      wopt$filetype <- "COG"
+      wopt$gdal <- c("COMPRESS=DEFLATE", "BIGTIFF=IF_SAFER", "BLOCKSIZE=512",
+                     "OVERVIEW_RESAMPLING=NEAREST", "NUM_THREADS=2")
+    }
     terra::writeRaster(value, filename = artifact_path, overwrite = FALSE,
                        wopt = wopt)
   } else {
@@ -357,9 +357,12 @@ checkpoint_stage <- function(
   result <- restore(record)
   record$completed_at <- format(Sys.time(), tz = "UTC", usetz = TRUE)
   # Written last: an interrupted/truncated marker is never a cache hit.
-  saveRDS(record, marker_path)
+  marker_temp <- tempfile(tmpdir = stage_dir)
+  saveRDS(record, marker_temp)
+  if (!file.rename(marker_temp, marker_path)) stop("Could not finalize checkpoint: ", name)
   assign(name, record, envir = checkpoint_records)
   message("[saved] ", name)
+  log_stage("saved", name)
   result
 }
 
@@ -427,7 +430,7 @@ if (isTRUE(params$run_checkpoint_smoke_test)) {
     test_env <- new.env(parent = environment(checkpoint_stage))
     test_env$params <- utils::modifyList(params, list(intermediate_dir = test_dir))
     test_env$checkpoint_records <- new.env(parent = emptyenv())
-    for (helper in c("file_stamp", "checkpoint_ref", "checkpoint_stage",
+    for (helper in c("file_stamp", "log_stage", "checkpoint_ref", "checkpoint_stage",
                      "publish_checkpoint")) {
       f <- get(helper, envir = environment(checkpoint_stage))
       environment(f) <- test_env
@@ -525,9 +528,16 @@ if (terra::nlyr(basemap) != 1L) {
   stop("The Basemap input must contain exactly one layer.", call. = FALSE)
 }
 
-stopifnot(nzchar(terra::crs(basemap)))
+stopifnot(nzchar(terra::crs(basemap)), !terra::is.lonlat(basemap),
+          identical(sf::st_crs(terra::crs(basemap))$units_gdal, "metre"))
 
 basemap_template <- basemap
+if (params$sample_cells > 0L) {
+  xy <- c(560000, 6220000) # land and water near the documented forest overlays in Jutland
+  half_width <- params$sample_cells * terra::res(basemap)[1] / 2
+  basemap_template <- terra::crop(basemap, terra::ext(xy[1] + c(-1, 1) * half_width,
+                                                      xy[2] + c(-1, 1) * half_width))
+}
 
 names(basemap_template) <- "Basemap_value"
 
@@ -539,6 +549,7 @@ source_signatures <- lapply(list(
   vat = params$basemap_vat_file,
   reclassification = params$basemap_reclass_file
 ), input_signature)
+source_signatures$basemap$sample_cells <- params$sample_cells
 
 subclasses_input <- terra::rast(params$subclasses_file)
 stopifnot(terra::nlyr(subclasses_input) == 1L,
@@ -554,7 +565,7 @@ if (identical(params$forest_nature_rule, "subclasses_skovnatur") &&
   stop("The Subclasses category table does not contain 'Skovnatur'.", call. = FALSE)
 }
 
-vat <- foreign::read.dbf(params$basemap_vat_file, as.is = TRUE)
+vat <- read_vat(params$basemap_vat_file)
 reclass <- utils::read.csv(
   params$basemap_reclass_file,
   stringsAsFactors = FALSE,
@@ -563,6 +574,12 @@ reclass <- utils::read.csv(
 
 required_vat_columns <- c("Value", "C_19")
 required_reclass_columns <- c("Value1", "SN_ModelClass")
+if (params$basemap_version == "03") invisible(verified_reference(vat))
+reclass_index <- match(vat$Value, reclass$Value1)
+stopifnot(nrow(vat) == nrow(reclass), !anyDuplicated(reclass$Value1), !anyNA(reclass_index))
+if (params$basemap_version != "03") {
+  stopifnot(all(vat$C_01 == reclass$C_01[reclass_index]), all(vat$C_19 == reclass$C_19[reclass_index]))
+}
 
 if (!all(required_vat_columns %in% names(vat))) {
   stop(
@@ -588,7 +605,7 @@ reclass_clean <- reclass |>
   dplyr::transmute(
     Value1 = as.numeric(.data$Value1),
     SN_ModelClass = dplyr::na_if(
-      sub("Both$", "Rich", stringr::str_trim(.data$SN_ModelClass)), ""
+      sub("Both$", "Rich", trimws(.data$SN_ModelClass)), ""
     )
   )
 
@@ -597,7 +614,11 @@ rat <- vat |>
     Value = as.numeric(.data$Value),
     C_19 = as.integer(.data$C_19)
   ) |>
-  dplyr::left_join(reclass_clean, by = c("Value" = "Value1"))
+  dplyr::left_join(reclass_clean, by = c("Value" = "Value1")) |>
+  dplyr::bind_cols(vat_aggregate(vat, params$basemap_version))
+if (params$basemap_version != "03") {
+  rat$SN_ModelClass[rat$aggregate_role %in% c("Inland_freshwater", "Outside_domain")] <- "Exclude"
+}
 
 duplicate_labels <- rat |>
   dplyr::filter(!is.na(.data$SN_ModelClass)) |>
@@ -623,252 +644,70 @@ if (length(unknown_nature_labels) > 0L) {
 }
 ```
 
-# Build source masks
+# Prepare the Basemap lookup and spatial overlays
 
 ```{r source-masks}
-nature_lookup <- rat |>
-  dplyr::transmute(
-    old = .data$Value,
-    new = unname(nature_codes[.data$SN_ModelClass])
-  ) |>
-  dplyr::filter(!is.na(.data$old), !is.na(.data$new)) |>
-  dplyr::distinct()
-
-if (nrow(nature_lookup) == 0L) {
-  stop("No Basemap values mapped to the eight nature types.", call. = FALSE)
-}
-
-nature_candidate <- checkpoint_stage(
-  "01_nature_candidate",
-  inputs = list(basemap = source_signatures$basemap, lookup = nature_lookup),
-  build = function() {
-    terra::classify(basemap_template, rcl = as.matrix(nature_lookup), others = NA)
-  },
-  layer_name = "Nature_candidate"
+base_codes <- checkpoint_stage(
+  "01_basemap_classes",
+  inputs = list(basemap = source_signatures$basemap,
+                lookup = rat[c("Value", "SN_ModelClass", "aggregate_role")], classes = nature_classes),
+  build = function() encode_basemap(basemap_template, rat),
+  helpers = list(encode_basemap), layer_name = "Basemap_classes"
 )
 
 subclasses <- checkpoint_stage(
   "02_subclasses_aligned",
   inputs = list(basemap = source_signatures$basemap,
                 subclasses = source_signatures$subclasses),
-  build = function() {
-    align_categorical(terra::rast(params$subclasses_file), basemap_template)
-  },
-  helpers = list(align_categorical),
-  datatype = "INT4S", layer_name = "Subclass"
+  build = function() align_categorical(subclasses_input, basemap_template),
+  helpers = list(align_categorical), datatype = "INT4S", layer_name = "Subclass"
 )
 
 agriculture_mask <- checkpoint_stage(
   "03_agriculture_mask",
-  inputs = list(basemap = source_signatures$basemap,
-                agriculture = source_signatures$agriculture,
-                field = params$markblokkort_field,
-                numeric_codes = params$agriculture_numeric_codes),
-  build = function() {
-    read_agriculture_mask(
-      path = params$markblokkort_file, template = basemap_template,
-      field = params$markblokkort_field,
-      numeric_codes = params$agriculture_numeric_codes
-    )
-  },
-  helpers = list(align_categorical, read_agriculture_mask),
+  inputs = list(basemap = source_signatures$basemap, agriculture = source_signatures$agriculture,
+                field = params$markblokkort_field, numeric_codes = params$agriculture_numeric_codes,
+                types = mark_types_included),
+  build = function() read_agriculture_mask(params$markblokkort_file, basemap_template,
+                                            params$markblokkort_field, params$agriculture_numeric_codes),
+  helpers = list(align_categorical, read_agriculture_mask, rasterize_mark),
   layer_name = "Agriculture_mask"
 )
-
-forest_basemap_values <- rat |>
-  dplyr::filter(.data$C_19 %in% c(311000L, 312000L)) |>
-  dplyr::pull(.data$Value) |>
-  unique()
-
-urban_basemap_values <- rat |>
-  dplyr::filter(dplyr::between(.data$C_19, 110000L, 160000L)) |>
-  dplyr::pull(.data$Value) |>
-  unique()
-
-forest_mask <- checkpoint_stage(
-  "04_forest_mask",
-  inputs = list(basemap = source_signatures$basemap, codes = forest_basemap_values),
-  build = function() basemap_template %in% forest_basemap_values,
-  layer_name = "Forest_mask"
-)
-urban_mask <- checkpoint_stage(
-  "05_urban_mask",
-  inputs = list(basemap = source_signatures$basemap, codes = urban_basemap_values),
-  build = function() basemap_template %in% urban_basemap_values,
-  layer_name = "Urban_mask"
-)
-
-open_codes <- landuse_legend$id[
-  startsWith(landuse_legend$class, "Open")
-]
-forest_codes <- landuse_legend$id[
-  startsWith(landuse_legend$class, "Forest")
-]
-
-nature_layer <- checkpoint_stage(
-  "06_nature_layer",
-  inputs = list(candidate = checkpoint_ref("01_nature_candidate"),
-                subclasses = checkpoint_ref("02_subclasses_aligned"),
-                rule = params$forest_nature_rule,
-                open_codes = open_codes, forest_codes = forest_codes),
-  build = function() {
-    open_nature_mask <- nature_candidate %in% open_codes
-    if (identical(params$forest_nature_rule, "subclasses_skovnatur")) {
-      forest_nature_mask <- nature_candidate %in% forest_codes &
-        subclasses %in% "Skovnatur"
-    } else if (identical(params$forest_nature_rule, "all_sn_forest")) {
-      forest_nature_mask <- nature_candidate %in% forest_codes
-    } else {
-      stop("Unknown forest_nature_rule.", call. = FALSE)
-    }
-    nature_mask <- open_nature_mask | forest_nature_mask
-    terra::ifel(!is.na(nature_mask) & nature_mask, nature_candidate, NA)
-  },
-  layer_name = "Nature_layer"
-)
+if (isTRUE(params$prepare_only)) knitr::knit_exit()
 ```
 
-# Priority hierarchy and national domain
+# Apply the priority hierarchy
 
 ```{r priority-landuse}
-denmark_domain_values <- rat |>
-  dplyr::filter(
-    !is.na(.data$C_19),
-    !.data$C_19 %in% c(
-      420000L, # sea
-      800000L, # unmapped
-      999999L  # Germany
-    )
-  ) |>
-  dplyr::pull(.data$Value) |>
-  unique()
-
+if (params$forest_nature_rule != "subclasses_skovnatur") stop("Forest nature requires Skovnatur")
 class_table <- as.data.frame(landuse_legend[c("id", "class")])
-domain <- checkpoint_stage(
-  "07_denmark_domain",
-  inputs = list(basemap = source_signatures$basemap, codes = denmark_domain_values),
-  build = function() basemap_template %in% denmark_domain_values,
-  layer_name = "Denmark_domain"
-)
-
 landuse <- checkpoint_stage(
   "08_landuse_denmark",
-  inputs = list(
-    domain = checkpoint_ref("07_denmark_domain"),
-    forest = checkpoint_ref("04_forest_mask"),
-    urban = checkpoint_ref("05_urban_mask"),
-    agriculture = checkpoint_ref("03_agriculture_mask"),
-    nature = checkpoint_ref("06_nature_layer"),
-    legend = landuse_legend
-  ),
-  build = function() {
-    out <- terra::ifel(domain, code_for("Other"), NA)
-    out <- terra::ifel(!is.na(forest_mask) & forest_mask,
-                       code_for("ProductionForest"), out)
-    out <- terra::ifel(!is.na(urban_mask) & urban_mask, code_for("Urban"), out)
-    out <- terra::ifel(!is.na(agriculture_mask) & agriculture_mask,
-                       code_for("Agriculture"), out)
-    out <- terra::cover(nature_layer, out)
-    # Reapply the domain after overlays so no source can restore excluded cells.
-    terra::ifel(domain, out, NA)
-  },
-  helpers = list(code_for),
-  category_table = class_table, layer_name = "Landuse"
+  inputs = list(basemap = checkpoint_ref("01_basemap_classes"),
+                subclasses = checkpoint_ref("02_subclasses_aligned"),
+                agriculture = checkpoint_ref("03_agriculture_mask"), legend = landuse_legend),
+  build = function() compose_landuse(base_codes, agriculture_mask, subclasses),
+  helpers = list(compose_landuse), category_table = class_table, layer_name = "Landuse", cog = TRUE,
+  colours = data.frame(value = landuse_legend$id, colour = landuse_legend$colour)
 )
 ```
 
 # Validate and audit
 
 ```{r validate}
-national_validation <- checkpoint_stage(
-  "10_denmark_validation", kind = "rds",
+audit <- checkpoint_stage(
+  "10_national_validation", kind = "rds",
   inputs = list(national = checkpoint_ref("08_landuse_denmark"),
-                domain = checkpoint_ref("07_denmark_domain"),
-                basemap = source_signatures$basemap, legend = landuse_legend),
-  build = function() {
-    if (!terra::compareGeom(landuse, basemap_template, stopOnError = FALSE)) {
-      stop("The final land-use raster lost the Basemap geometry.", call. = FALSE)
-    }
-    # Do not use value = TRUE: that would count only cells with ID 1.
-    observed_ids <- terra::freq(as.numeric(landuse))
-    stopifnot(
-      !is.null(observed_ids), nrow(observed_ids) > 0L,
-      all(observed_ids$value %in% landuse_legend$id)
-    )
-    holes <- count_true(domain & is.na(landuse))
-    outside <- count_true((is.na(domain) | !domain) & !is.na(landuse))
-    stopifnot(holes == 0, outside == 0)
-    data.frame(
-      national_class_ids_ok = TRUE,
-      national_cells = sum(observed_ids$count),
-      missing_cells_inside_domain = holes,
-      populated_cells_outside_domain = outside
-    )
-  },
-  helpers = list(count_true)
-)
-
-source_audit <- checkpoint_stage(
-  "11_source_audit", kind = "rds",
-  inputs = list(national = checkpoint_ref("08_landuse_denmark"),
+                agriculture = checkpoint_ref("03_agriculture_mask"),
                 subclasses = checkpoint_ref("02_subclasses_aligned"),
-                forest = checkpoint_ref("04_forest_mask"),
-                urban = checkpoint_ref("05_urban_mask"), legend = landuse_legend),
-  build = function() {
-    subclasses_managed_forest <- subclasses %in% "Drevet Skov"
-    forest_outside_subclasses <- forest_mask & is.na(subclasses)
-    tibble::tibble(
-      measure = c(
-        "all_basemap_forest_cells",
-        "subclasses_drevet_skov_cells",
-        "basemap_forest_outside_subclasses_cells",
-        "final_production_forest_cells",
-        "final_agriculture_cells",
-        "final_urban_cells",
-        "final_nature_cells",
-        "basemap_urban_final_agriculture_cells"
-      ),
-      cells = c(
-        count_true(forest_mask),
-        count_true(subclasses_managed_forest),
-        count_true(forest_outside_subclasses),
-        count_true(landuse == code_for("ProductionForest")),
-        count_true(landuse == code_for("Agriculture")),
-        count_true(landuse == code_for("Urban")),
-        count_true(landuse %in% landuse_legend$id[landuse_legend$role == "nature"]),
-        count_true(urban_mask & landuse == code_for("Agriculture"))
-      )
-    )
-  },
-  helpers = list(count_true, code_for)
+                basemap = source_signatures$basemap, rat = rat, legend = landuse_legend),
+  build = function() validate_landuse(landuse, basemap_template, agriculture_mask,
+                                      subclasses, rat, landuse_legend),
+  helpers = list(validate_landuse)
 )
-
-if (source_audit$cells[source_audit$measure ==
-    "basemap_forest_outside_subclasses_cells"] == 0) {
-  warning(
-    "No Basemap forest was found outside Subclasses. Confirm that ",
-    "Subclasses is really restricted to protection schemes.",
-    call. = FALSE
-  )
-}
-
-class_audit <- checkpoint_stage(
-  "12_denmark_class_audit", kind = "rds",
-  inputs = list(national = checkpoint_ref("08_landuse_denmark"),
-                legend = landuse_legend),
-  build = function() {
-    cell_area_km2 <- terra::cellSize(landuse, unit = "km")
-    area_by_class <- terra::zonal(
-      cell_area_km2, as.numeric(landuse), fun = "sum", na.rm = TRUE
-    )
-    names(area_by_class) <- c("id", "area_km2")
-    landuse_legend |>
-      dplyr::left_join(area_by_class, by = "id") |>
-      dplyr::mutate(area_km2 = dplyr::coalesce(.data$area_km2, 0))
-  }
-)
-
-validation_audit <- national_validation
+validation_audit <- audit$validation
+source_audit <- audit$source
+class_audit <- audit$areas
 knitr::kable(validation_audit)
 knitr::kable(source_audit)
 knitr::kable(class_audit, digits = 3)
@@ -878,16 +717,44 @@ knitr::kable(class_audit, digits = 3)
 
 ```{r write-outputs}
 dir.create(params$output_dir, recursive = TRUE, showWarnings = FALSE)
-national_landuse_path <- file.path(params$output_dir, paste0("Landuse_Denmark_Basemap", params$basemap_version, ".tif"))
+suffix <- if (params$classification_status == "legacy") "_legacy" else ""
+stem <- paste0("Landuse_Denmark_Basemap", params$basemap_version, suffix)
+national_landuse_path <- file.path(params$output_dir, paste0(stem, ".tif"))
 publish_checkpoint("08_landuse_denmark", national_landuse_path, overwrite = params$overwrite)
-readr::write_csv(landuse_legend, file.path(params$output_dir, "Landuse_class_legend.csv"))
-readr::write_csv(validation_audit, file.path(params$output_dir, "Landuse_validation_audit.csv"))
-readr::write_csv(source_audit, file.path(params$output_dir, "Landuse_source_audit.csv"))
-readr::write_csv(class_audit, file.path(params$output_dir, "Landuse_Denmark_class_area_audit.csv"))
+readback <- terra::rast(national_landuse_path)
+stopifnot(terra::compareGeom(readback, basemap_template),
+          identical(as.character(terra::cats(readback)[[1]][[2]]), landuse_legend$class),
+          isTRUE(terra::has.colors(readback)),
+          any(grepl("LAYOUT=COG", terra::describe(national_landuse_path), fixed = TRUE)))
+readr::write_csv(landuse_legend, file.path(params$output_dir, paste0(stem, "_legend.csv")))
+readr::write_csv(validation_audit, file.path(params$output_dir, "Validation.csv"))
+readr::write_csv(source_audit, file.path(params$output_dir, "SourceAudit.csv"))
+readr::write_csv(class_audit, file.path(params$output_dir, "AreaStatistics.csv"))
 writeLines(capture.output(sessionInfo()), file.path(params$output_dir, "sessionInfo.txt"))
 readr::write_csv(rat, file.path(params$output_dir, "Basemap_crosswalk_used.csv"))
 writeLines(capture.output(dput(params)), file.path(params$output_dir, "build_parameters.txt"))
 readr::write_csv(dplyr::bind_rows(source_signatures, .id = "source"), file.path(params$output_dir, "input_provenance.csv"))
+if (tolower(tools::file_ext(params$markblokkort_file)) %in% c("shp", "gpkg")) {
+  inventory <- checkpoint_stage("11_markblokke_type_inventory", kind = "rds",
+    inputs = list(agriculture = source_signatures$agriculture, field = params$markblokkort_field,
+                  dictionary = mark_type_dictionary, included = mark_types_included),
+    build = function() mark_inventory(params$markblokkort_file, params$markblokkort_field),
+    helpers = list(mark_inventory))
+  readr::write_csv(inventory, file.path(params$output_dir, "MarkblokkeTypes.csv"))
+}
+meta <- list(title = "LandUseClassificationDK", status = params$classification_status,
+             sample = params$sample_cells > 0L, basemap = as.list(version_info(params$basemap_version)),
+             agriculture_reference_year = params$mark_reference_year,
+             agriculture_vintage_evidence = if (suffix == "_legacy") "2021 documented in historical processing; archive-to-raster identity unverified" else "Explicit build input and Markblokke version",
+             forest_nature = list(file = basename(params$subclasses_file), required_category = "Skovnatur",
+                                  category_id = subclass_table[[1]][subclass_table[[2]] == "Skovnatur"],
+                                  reference_period = "Common supplementary overlay by default; exact reference date unverified"),
+             extent = as.vector(terra::ext(readback)), dimensions = c(nrow(readback), ncol(readback)),
+             resolution_metres = terra::res(readback), CRS_WKT = terra::crs(readback),
+             nodata = 255, class_table_sidecar = paste0(basename(national_landuse_path), ".aux.xml"),
+             area_basis = "Native projected grid cell area", raster_md5 = unname(tools::md5sum(national_landuse_path)),
+             validation = validation_audit)
+jsonlite::write_json(meta, file.path(params$output_dir, "Metadata.json"), auto_unbox = TRUE, pretty = TRUE, na = "null")
 ```
 
 # Checkpoint inventory

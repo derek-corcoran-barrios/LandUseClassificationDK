@@ -1,0 +1,24 @@
+{
+  "upload_type": "dataset",
+  "title": "LandUseClassificationDK: Harmonised terrestrial nature and land-use classification for Denmark",
+  "creators": [
+    {"name": "Corcoran, Derek"},
+    {"name": "Normand, Signe"},
+    {"name": "Pedersen, Pil Birkefeldt Møller"}
+  ],
+  "description": "<p>National land use in Denmark on 10 m Basemap grids for the 2018, 2021 and 2024 reference years. The classification separates eight ecological terrestrial nature types, agriculture, urban land, a production-forest proxy and other land. The ecological typology uses a May 2023 expert assessment of Basemap03 and edition-specific semantic crosswalks. Agriculture is determined from the three annual Markblokke archives. Forest nature requires a matching ecological forest class and the supplementary Skovnatur overlay of a common vintage. The deposit is designed to include categorical Cloud Optimized GeoTIFFs, legends, source provenance, area statistics, validation and reproducibility documentation.</p>",
+  "version": "0.1.0",
+  "language": "eng",
+  "keywords": ["Denmark", "land use", "land cover", "terrestrial nature", "Basemap", "Markblokke", "biodiversity", "Cloud Optimized GeoTIFF"],
+  "related_identifiers": [
+    {"identifier": "10.5281/zenodo.22197260", "relation": "isDerivedFrom", "resource_type": "dataset"},
+    {"identifier": "https://envs.au.dk/om-instituttet-1/faglige-omraader/samfund-miljoe-og-ressourcer/arealanvendelse-og-gis/basemap", "relation": "isDerivedFrom", "resource_type": "dataset"},
+    {"identifier": "https://landbrugsgeodata.fvm.dk/", "relation": "isDerivedFrom", "resource_type": "dataset"}
+  ],
+  "references": [
+    "Levin, G. (2019). Basemap03. Aarhus University, DCE Technical Report 159. https://dce2.au.dk/pub/TR159.pdf",
+    "Levin, G. (2022). Basemap04. Aarhus University, DCE Technical Report 252. https://dce2.au.dk/pub/TR252.pdf",
+    "Levin, G. (2025). Basemap05. Aarhus University, DCE Technical Report 363. https://dce.au.dk/fileadmin/dce.au.dk/Udgivelser/Tekniske_rapporter_350-400/TR363.pdf",
+    "Landbrugsstyrelsen / SGAV. Markblokke annual archives for 2018, 2021 and 2024. https://landbrugsgeodata.fvm.dk/"
+  ]
+}

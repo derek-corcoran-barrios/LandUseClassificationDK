@@ -3,9 +3,10 @@ message: "If you use this repository, please cite it using the metadata in this 
 title: "LandUseClassificationDK: Harmonised terrestrial nature and land-use classification for Denmark"
 abstract: >-
   Reproducible R workflow for deriving a national 10 m land-use classification
-  with eight ecological terrestrial nature classes, agriculture, urban,
-  production forest and other land. The planned series uses Basemap03 (2018),
-  Basemap04 (2021) and Basemap05 (2024), with version-specific reviewed crosswalks.
+  with eight ecological terrestrial nature classes, agriculture, urban land,
+  a production-forest proxy and other land. The series uses Basemap03 (2018),
+  Basemap04 (2021) and Basemap05 (2024), temporally matched Markblokke and a
+  common supplementary forest-nature overlay. The newer crosswalks are under review.
 authors:
   - family-names: Corcoran
     given-names: Derek

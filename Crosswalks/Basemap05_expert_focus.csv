@@ -1,0 +1,94 @@
+"C_01","C_03","proposed_SN_ModelClass","Basemap03_candidate_classes","confidence","VAT_rows","pre_overlay_area_ha"
+30000100,"Wet meadow","OpenWetRich","OpenWetRich","Probable",37,76592.4
+90423000,"Intertidal flats","Exclude","","Domain_review",1,56833.9
+90521000,"Coastal lagoons","Exclude","","Domain_review",1,51713.48
+40133000,"Atlantic salt meadows","OpenWetRich","OpenWetRich","Probable",22,20255.86
+30000400,"Dry meadow","OpenDryPoor","OpenDryPoor","Probable",28,18207.7
+30000300,"Mire / bog","OpenWetRich","OpenWetRich","Probable",31,16735.47
+40115000,"Coastal lagoon","Exclude","","Domain_review",1,14065.67
+30000500,"Coastal meadow","OpenWetRich","OpenWetRich","Probable",25,7457.08
+30000200,"Heather","OpenDryPoor","OpenDryPoor","Probable",23,6729.52
+40623000,"Species-rich Nardus grasslands, on siliceous substrates in mountain areas (and submountain areas, in Continental Europe)","OpenDryPoor","OpenDryPoor","Probable",22,3829.45
+20320400,"Plain","OpenDryRich","OpenDryRich","Probable",21,3778.19
+40214000,"Decalcified fixed dunes with Empetrum nigrum","OpenDryPoor","OpenDryPoor","Probable",19,3450.75
+40403000,"European dry heaths","OpenDryPoor","OpenDryPoor","Probable",16,3416.63
+50991900,"Wetland","Exclude","Exclude","Probable",25,2952.1
+40213000,"Fixed coastal dunes with herbaceous vegetation (grey dunes)","OpenDryPoor","OpenDryPoor","Probable",22,2433.58
+40723000,"Alkaline fens","OpenWetPoor","OpenWetPoor","Probable",18,2171.12
+40641000,"Molinia meadows on calcareous, peaty or clayey-silt laden soils (Molinion caeruleae)","OpenWetPoor","OpenWetPoor","Probable",18,1850.55
+20600200,"Uncultivated area","OpenDryRich","OpenDryRich","Probable",1,1494.62
+40621000,"Semi-natural dry grasslands and scrubland facies on calcareous substrates (Festuco-Brometalia)","OpenDryPoor","OpenDryPoor","Probable",19,1160.53
+40219000,"Humid dune slacks","OpenWetPoor","OpenWetPoor","Probable",13,1148.76
+40232000,"Dry sand heaths with Calluna and Empetrum nigrum","OpenDryPoor","OpenDryPoor","Probable",11,986.18
+40913000,"Asperulo-Fagetum beech forests","ForestDryRich","ForestDryRich","Probable",7,862.07
+40401000,"Northern Atlantic wet heaths with Erica tetralix","OpenWetPoor","OpenWetPoor","Probable",11,803.78
+80000300,"Cadastre, beach protection","Unresolved","","New_source_code",1,756.12
+10320400,"Plain","OpenDryRich","OpenDryRich","Probable",11,695.41
+20611000,"Oak","ForestDryPoor","ForestDryPoor","Probable",9,686.59
+20610700,"Beech","Exclude","Exclude","Probable",8,499.32
+20320500,"Dry meadow","OpenDryRich","OpenDryRich","Probable",14,478.93
+20310100,"Wet meadow","OpenWetRich","OpenWetRich","Probable",13,412.13
+50991800,"Heather","OpenDryPoor","OpenDryPoor","Probable",23,333.43
+40911000,"Luzulo-Fagetum beech forests","ForestDryPoor","ForestDryPoor","Probable",5,326.97
+40131000,"Salicornia and other annuals colonising mud and sand","OpenWetRich","OpenWetRich","Probable",10,312.17
+40712000,"Degraded raised bogs still capable of natural regeneration","OpenWetPoor","OpenWetPoor","Probable",17,301.15
+40714000,"Transition mires and quaking bogs","Exclude","Exclude","Probable",18,270.78
+40216000,"Dunes with Hippophae rhamnoides","OpenDryPoor","OpenDryPoor","Probable",10,212.02
+40722000,"Petrifying springs with tufa formation (Cratoneurion)","OpenWetPoor","OpenWetPoor","Probable",18,176.99
+20320600,"Dune","OpenDryPoor","OpenDryPoor","Probable",12,164.64
+40513000,"Juniperus communis formations on heaths or calcareous grasslands","OpenDryPoor","OpenDryPoor","Probable",15,163.88
+40225000,"Coastal dunes with Juniperus spp.","OpenDryPoor","OpenDryPoor","Probable",4,146.78
+40919000,"Old acidophilous oak woods with Quercus robur on sandy plains","ForestDryPoor","ForestDryPoor","Probable",5,89.28
+40721000,"Calcareous fens with Cladium mariscus and species of the Caricion davallianae","OpenWetPoor","OpenWetPoor","Probable",7,67.78
+40916000,"Sub-Atlantic and medio-European oak or oakhornbeam forests of the Carpinion betuli","ForestDryRich","ForestDryRich","Probable",7,63.97
+20310400,"Coastal meadow","OpenWetRich","OpenWetRich","Probable",12,51.84
+20622100,"Scotsh pine","ForestDryPoor","ForestDryPoor","Probable",5,51.12
+40912000,"Atlantic acidophilous beech forests with Ilex and sometimes also Taxus in the shrublayer (Quercinion robori-petraeae or Ilici-Fagenion)","ForestDryPoor","ForestDryPoor","Probable",5,51.05
+40915000,"Medio-European limestone beech forests of the Cephalanthero-Fagion","ForestDryPoor","ForestDryPoor","Probable",2,48.54
+40211000,"Embryonic shifting dunes","OpenDryPoor","OpenDryPoor","Probable",14,48.54
+10600200,"Uncultivated area","OpenDryRich","OpenDryRich","Probable",1,45.82
+20621900,"Common spruce","ForestDryPoor","ForestDryPoor","Probable",7,41.58
+20610600,"Birch","ForestDryPoor","ForestDryPoor","Probable",4,41.07
+10710300,"Aviation security planting","Unresolved","","New_source_code",1,37.33
+40217000,"Dunes with Salix repens ssp. argentea (Salicion arenariea)","OpenDryPoor","OpenDryPoor","Probable",7,35.27
+40212000,"Shifting dunes along the shoreline with Ammophila arenaria (white dunes)","OpenDryPoor","OpenDryPoor","Probable",7,32.74
+20320100,"Heather","OpenDryPoor","OpenDryPoor","Probable",12,30.61
+20612100,"Norway maple","ForestDryRich","ForestDryRich","Probable",3,25.51
+40231000,"Dry sand heaths with Calluna and Genista","OpenDryPoor","OpenDryPoor","Probable",2,24.44
+40612000,"Xeric sand calcareous grasslands","OpenDryPoor","OpenDryPoor","Probable",9,22.75
+20310300,"Mire / bog","OpenWetRich","OpenWetRich","Probable",12,18.89
+10320500,"Dry meadow","OpenDryRich","OpenDryRich","Probable",11,18.65
+10310100,"Wet meadow","OpenWetRich","OpenWetRich","Probable",4,17.62
+20611700,"Cherry","ForestDryRich","ForestDryRich","Probable",4,16.58
+20612000,"Lime","ForestDryRich","ForestDryRich","Probable",4,15.6
+40132000,"Spartina swards","OpenWetRich","OpenWetRich","Probable",5,14.81
+40134000,"Inland salt meadows","OpenWetRich","OpenWetRich","Probable",5,11.35
+10310400,"Coastal meadow","OpenWetRich","OpenWetRich","Probable",5,10.98
+40711000,"Active raised bogs","OpenWetPoor","OpenWetPoor","Probable",4,10.45
+20610300,"Ash","ForestDryRich","ForestDryRich","Probable",3,10.16
+20611400,"Hazel","ForestDryRich","ForestDryRich","Probable",2,8.93
+10220200,"Tank track","Exclude","Exclude","Probable",4,8.83
+10622100,"Scotsh pine","ForestDryPoor","ForestDryPoor","Probable",3,8.31
+20611300,"Great maple","ForestDryRich","ForestDryRich","Probable",3,8.22
+20612500,"Common alder","ForestWetRich","ForestWetRich","Probable",3,7.24
+20230000,"Fire break","Exclude","Exclude","Probable",9,7.17
+20610500,"Hornbeam","ForestDryRich","ForestDryRich","Probable",3,7.16
+40715000,"Depressions on peat substrates of the Rhynchosporion","OpenWetPoor","OpenWetPoor","Probable",4,6.47
+10710100,"Grazed plain","OpenDryRich","OpenDryRich","Probable",1,6.09
+40233000,"Inland dunes with open Corynephorus and Agrostis grasslands","OpenDryPoor","OpenDryPoor","Probable",4,5.53
+10710400,"Hillside","Unresolved","","New_source_code",1,4.72
+10621900,"Common spruce","ForestDryPoor","ForestDryPoor","Probable",1,4.68
+10310300,"Mire / bog","OpenWetRich","OpenWetRich","Probable",5,4.55
+20611100,"Alder","ForestWetRich","ForestWetRich","Probable",2,4.42
+40218000,"Wooded dunes of the Atlantic, Continental and Boreal region","ForestDryPoor","ForestDryPoor","Probable",3,3.17
+10611000,"Oak","ForestDryPoor","ForestDryPoor","Probable",1,2.41
+10610600,"Birch","ForestDryPoor","ForestDryPoor","Probable",1,1.87
+10320100,"Heather","OpenDryPoor","OpenDryPoor","Probable",4,1.8
+10320600,"Dune","OpenDryPoor","OpenDryPoor","Probable",1,1.71
+20610400,"Aspen","ForestDryPoor","ForestDryPoor","Probable",1,1.33
+20310200,"Coastal swamp","OpenWetRich","OpenWetRich","Probable",6,0.88
+20310500,"Coastal marsh","OpenWetRich","OpenWetRich","Probable",2,0.76
+10710500,"Mound","Unresolved","","New_source_code",1,0.52
+40643000,"Hydrophilous tall herb fringe communities of plains and of the montane to alpine levels","OpenDryRich","OpenDryRich","Probable",3,0.39
+50990119,"Technical area, Railway site","Unresolved","","New_source_code",2,0.11
+10310200,"Coastal swamp","OpenWetRich","OpenWetRich","Probable",2,0.03

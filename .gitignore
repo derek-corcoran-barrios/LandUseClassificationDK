@@ -3,6 +3,10 @@ Datasets/*
 !Datasets/Basemap_all_cat_reclass_SN_05_2023.csv
 !Datasets/Basemap_all_cat_reclass_SN_05_2023_no_duplicates.csv
 Crosswalks/*_review.csv
+Crosswalks/*_expert_priorities.csv
+Crosswalks/*_expert_csv_audit.csv
+Crosswalks/*_source_code_conflicts.csv
+Crosswalks/*_absent_Basemap03_codes.csv
 FinalLayers/*
 !FinalLayers/README.md
 Intermediates/

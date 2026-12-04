@@ -1,4 +1,5 @@
-# Input datasets (local only, except expert CSVs)
-Place `Subclasses.tif` here, along with `Subclasses.tif.aux.xml` and `Subclasses.tfw` if available. The raster must retain the categorical label `Skovnatur`.
-Place `Rast_markblokkort_Croped.tif` and its sidecars here for historical replication. Alternatively, download a specified Markblokke year and supply its vector path.
-Basemap03, Basemap04 and Basemap05 archives are downloaded into versioned subdirectories by the download script. The expert CSVs are included for private review; clear redistribution before publication.
+# Input locations
+
+The full and supplementary May 2023 expert CSVs accompany this internal repository. The full table is authoritative for Basemap03. `scripts/download_inputs.R` validates archives and extracts the official detailed rasters and VATs under `Basemap03/official/`, `Basemap04/` and `Basemap05/`. Annual Markblokke archives are extracted into `Markblokke_2018/`, `Markblokke_2021/` and `Markblokke_2024/`. File hashes, archive retrieval dates and exact member names are registered under `downloads/`.
+
+Supply `Subclasses.tif` with its category metadata and `Rast_markblokkort_Croped.tif` with its category metadata. For the supplied files the category tables are stored in the matching `.tif.aux.xml`. Embedded georeferencing is sufficient for alignment with or without a `.tfw` file. The legacy raster uses the unmodified processed Markblokkort. The national runs rasterize the annual vectors on the corresponding Basemap grids. Raw geospatial datasets, caches and supplementary rasters are outside Git.
