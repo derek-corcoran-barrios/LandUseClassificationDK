@@ -79,56 +79,73 @@ context, and edition-specific aggregate roles. Probable matches and
 unresolved cells remain visible. In provisional runs, unresolved cells
 proceed to the lower-priority classes under the original hierarchy.
 
-## Reproduce the workflow
+## Run the workflow in RStudio
 
-Run from the repository root with R, GDAL with the COG driver, PROJ,
-Pandoc, `curl` and `unzip` available. The [software
-snapshot](docs/software_versions.csv) records the verified environment.
-The full runs were designed for disk-backed processing. Confirm free
-space in the repository and temporary directories. The six archives
-occupy roughly 4.2 GiB and the extracted files include a roughly 6.8 GiB
-Basemap05 TIFF. Preserve the original supplied inputs described in
-[Datasets](Datasets/README.md).
+Extract the project to a local folder and open
+`LandUseClassificationDK.Rproj` in RStudio Desktop. Use a current 64-bit
+version of R. RStudio supplies Pandoc for the build reports. On Windows,
+use a drive that supports large files, such as NTFS. The archives occupy
+about 4.2 GiB and the extracted Basemap05 raster alone is about 6.8 GiB.
+Allow additional space for intermediate and final rasters. [Verified
+software versions](docs/software_versions.csv) · [Pandoc in
+RStudio](https://rmarkdown.rstudio.com/docs/reference/find_pandoc.html).
 
-``` sh
-Rscript --vanilla scripts/install_packages.R
-Rscript --vanilla scripts/download_inputs.R 03 matched
-Rscript --vanilla scripts/download_inputs.R 04 matched
-Rscript --vanilla scripts/download_inputs.R 05 matched
-Rscript --vanilla scripts/prepare_crosswalk.R 03
-Rscript --vanilla scripts/prepare_crosswalk.R 04
-Rscript --vanilla scripts/prepare_crosswalk.R 05
+### 1. Prepare the inputs
+
+Paste these lines into the **Console** in RStudio. Run them in order.
+
+``` r
+source("run_landuse.R")
+install_landuse_packages()
+download_landuse_inputs()
+prepare_landuse_crosswalks()
 ```
 
-Run the legacy sample first and reproduce the national legacy reference.
-`--sample` creates a 512 × 512-cell Central Jutland test. `--prepare`
-stops after the disk-backed source preparation. The optional third
-positional argument selects a different Subclasses file. With an
-explicit custom agricultural path, use `MARK_REFERENCE_YEAR` to record
-its verified reference year.
+The first line loads the project functions. Downloads and extraction run
+through R packages. The download step fetches the three Basemap editions
+and their matching Markblokke archives, verifies their checksums and
+reuses validated files. If a download is interrupted, run
+`download_landuse_inputs()` again. To start with 2018 alone, use
+`download_landuse_inputs("03")` and `prepare_landuse_crosswalks("03")`.
+The supplementary rasters and their category metadata go in
+[`Datasets/`](Datasets/README.md).
 
-``` sh
-Rscript --vanilla scripts/build.R 03 legacy --sample
-Rscript --vanilla scripts/build.R 03 legacy
-Rscript --vanilla scripts/build.R 03 matched
-Rscript --vanilla scripts/build.R 04 matched --provisional
-Rscript --vanilla scripts/build.R 05 matched --provisional
+### 2. Try a small build, then make the national maps
+
+Run the first line on its own. It creates a 512 × 512-cell test in
+`FinalLayers/Samples/Legacy`. Once that completes, run the four national
+builds one at a time.
+
+``` r
+build_landuse("03", mode = "legacy", sample = TRUE)
+
+build_landuse("03", mode = "legacy")
+build_landuse("03")
+build_landuse("04", provisional = TRUE)
+build_landuse("05", provisional = TRUE)
 ```
 
-The R Markdown workflow caches stages by input, geometry, processing
-rules, software versions and parameters. Progress is written to the
-`stages.log` in each intermediate directory.
-`LANDUSE_REPLACE_OUTPUT=true` explicitly allows replacing a previous
-generated build when its inputs or recipe change. To build publication
-candidates for Basemap04 and Basemap05, save a reviewed
-`<edition>_approved.csv` as described in the crosswalk guide and omit
-`--provisional`.
+The countrywide builds can take several minutes per stage. The workflow
+resumes from completed checkpoints. Progress is written to each build’s
+`stages.log` under `Intermediates/`. To stop after preparing the source
+layers, add `prepare_only = TRUE`. Set `replace = TRUE` when you intend
+to replace an earlier generated raster. Use
+`subclasses = "path/to/Subclasses.tif"` to choose another forest
+overlay. To build publication candidates for Basemap04 and Basemap05,
+save a reviewed `<edition>_approved.csv` as described in the [crosswalk
+guide](Crosswalks/README.md), then run the build with
+`provisional = FALSE`.
 
-``` sh
-Rscript --vanilla scripts/compare.R FROM.tif TO.tif OUTPUT_DIR BASEMAP03_GRID.tif
-Rscript --vanilla scripts/figures.R FinalLayers/Comparisons FinalLayers/Basemap03 FinalLayers/Provisional/Basemap04 FinalLayers/Provisional/Basemap05
-Rscript --vanilla -e 'rmarkdown::render("README.Rmd", output_file = "README.md")'
+### 3. Create the comparisons and figures
+
+``` r
+compare_landuse_series()
 ```
+
+The transition matrices, maps and charts are saved in
+`FinalLayers/Comparisons/`. This step uses reviewed national builds when
+available and otherwise uses the provisional builds. To regenerate this
+README, open `README.Rmd` and click **Knit** in RStudio.
 
 ## National maps, areas and validation
 

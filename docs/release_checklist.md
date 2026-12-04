@@ -2,7 +2,7 @@
 
 The local release structure holds the metadata draft and identifies the future payload. The current record has no DOI or assigned code or dataset license. The previous publication supplied a model for workflow structure and documentation. Its identifiers and licenses are independent.
 
-The command `Rscript --vanilla scripts/stage_release.R FinalLayers/ReleaseDraft` assembles an internal payload and SHA-256 manifest. The draft keeps provisional products labelled and leaves original source files with their providers.
+In the RStudio Console, run `source("run_landuse.R")` and then `stage_landuse_release()` to assemble an internal payload and SHA-256 manifest. Give `stage_landuse_release()` a different output folder if a draft already exists. The draft keeps provisional products labelled and leaves original source files with their providers.
 
 ## Proposed deposit files
 

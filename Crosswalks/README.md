@@ -1,8 +1,8 @@
 # Basemap classification review
 
-The authoritative May 2023 CSV determines all original Basemap03 ecological assignments. `Rscript --vanilla scripts/prepare_crosswalk.R 03` creates an audit matching the supplementary CSV against the original. In the generated expert CSV audit, filter `different_after_Both_to_Rich` for the eleven decisions requiring discussion.
+The authoritative May 2023 CSV determines all original Basemap03 ecological assignments. After running `source("run_landuse.R")` in the RStudio Console, `prepare_landuse_crosswalks("03")` creates an audit matching the supplementary CSV against the original. In the generated expert CSV audit, filter `different_after_Both_to_Rich` for the eleven decisions requiring discussion.
 
-For newer editions, `Rscript --vanilla scripts/prepare_crosswalk.R 04` or `05` writes a full `_review.csv`, row-level `_expert_priorities.csv`, and grouped `_expert_focus.csv`. The grouped file prioritizes unresolved and ecological decisions by source area, while the full file retains every detailed value and context. Each run also writes the aggregate roles, match summary and Basemap03 primary codes absent in that edition.
+For newer editions, `prepare_landuse_crosswalks(c("04", "05"))` writes a full `_review.csv`, row-level `_expert_priorities.csv`, and grouped `_expert_focus.csv`. The grouped file prioritizes unresolved and ecological decisions by source area, while the full file retains every detailed value and context. Each run also writes the aggregate roles, match summary and Basemap03 primary codes absent in that edition.
 
 - `Exact` requires a common primary code and description with compatible secondary context and operational role.
 - `Probable` preserves the unique original class when recognizable primary evidence has a changed secondary or aggregate context.
