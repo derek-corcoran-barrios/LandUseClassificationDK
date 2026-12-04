@@ -29,15 +29,18 @@ for (i in seq_along(map_sources)) {
   copy_to(files, file.path(out, "Maps", map_dirs[i]))
 }
 comparison_sources <- "FinalLayers/Comparisons"
-comparison_outputs <- list.files(comparison_sources, pattern = "\\.(csv|tif|pdf|png)$",
+comparison_outputs <- list.files(comparison_sources, pattern = "\\.(csv|tif|pdf|png|json)$",
                                   full.names = TRUE, recursive = TRUE)
 for (f in comparison_outputs) {
   relative <- substring(f, nchar(comparison_sources) + 2L)
   copy_to(f, file.path(out, "Comparisons", dirname(relative)))
 }
 copy_to(c("README.md", "README.Rmd", "CITATION.cff", "LICENSE.md", "build_landuse.Rmd", "LandUseClassificationDK.Rproj"), out)
+copy_to("Datasets/README.md", file.path(out, "Datasets"))
 copy_to(list.files("scripts", pattern = "\\.R$", full.names = TRUE), file.path(out, "scripts"))
 copy_to(list.files("docs", pattern = "\\.(md|csv|json|txt)$", full.names = TRUE), file.path(out, "docs"))
+figure_files <- list.files("docs/figures", pattern = "\\.png$", full.names = TRUE)
+if (length(figure_files)) copy_to(figure_files, file.path(out, "docs", "figures"))
 review_files <- list.files("Crosswalks", pattern = "(README\\.md|documented_code_aliases|_exclusion_differences|_expert_focus|_match_summary|_aggregate_roles|_approved)", full.names = TRUE)
 copy_to(review_files, file.path(out, "Crosswalks"))
 writeLines(c("# Internal release draft", "", "This payload contains validated national rasters and the accompanying provenance.",

@@ -11,3 +11,5 @@ For newer editions, `Rscript --vanilla scripts/prepare_crosswalk.R 04` or `05` w
 - `Operational_exclusion` covers verified water or domain roles. `Documented_built_feature` and `Documented_land_placeholder` preserve exclusion for explicit built or generic land objects. `Domain_review` covers the unresolved treatment of coastal lagoons and intertidal flats in Basemap05.
 
 To approve an edition, save a copy of the full draft as `Basemap04_approved.csv` or `Basemap05_approved.csv` after review. Keep the VAT identifiers and aggregate code intact, fill `SN_ModelClass` with a single allowed decision per row, set `reviewed` to true for expert decisions and record the reviewer and reasons in `review_notes`. The build accepts unchanged, documented decisions automatically, while uncertain and modified assignments require expert review. `reviewed` records human review only. Commit approved crosswalks only with the authors’ permission.
+
+Record any agreed domain changes in the edition-specific rules and regenerate the draft before approval.

@@ -132,9 +132,22 @@ Rscript --vanilla -e 'rmarkdown::render("README.Rmd", output_file = "README.md")
 
 ## National maps, areas and validation
 
-Once built, each output folder contains the raster, category legend,
-area statistics in hectares and square kilometres, metadata, validation
-and the reproducible build report.
+See [the national build report](docs/run_report.md) for reproduction and
+temporal comparison results.
+
+| Build            | Domain (km²) | Nature (km²) | Agriculture (km²) | Priority mismatches |
+|:-----------------|-------------:|-------------:|------------------:|--------------------:|
+| Basemap03 legacy |     42387.77 |      4054.14 |          25104.02 |                   0 |
+| 2018 matched     |     42387.77 |      4054.14 |          25796.14 |                   0 |
+| 2021 provisional |     42405.77 |      4094.63 |          25594.00 |                   0 |
+| 2024 provisional |     41954.32 |      4251.48 |          24953.73 |                   0 |
+
+<figure>
+<img src="docs/figures/NationalMaps.png"
+alt="National land-use classifications by reference year" />
+<figcaption aria-hidden="true">National land-use classifications by
+reference year</figcaption>
+</figure>
 
 Validation compares the assigned class cell by cell with a calculation
 from the source VAT and both aligned overlays. It checks geometry, class

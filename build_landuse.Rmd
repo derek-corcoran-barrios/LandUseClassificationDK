@@ -6,8 +6,8 @@ output:
     toc_float: true
     number_sections: true
 params:
-  basemap_file: "Datasets/Basemap03/lu_01_2018.tif"
-  basemap_vat_file: "Datasets/Basemap03/lu_01_2018.tif.vat.dbf"
+  basemap_file: "Datasets/Basemap03/official/lu_01_2018.tif"
+  basemap_vat_file: "Datasets/Basemap03/official/lu_01_2018.tif.vat.dbf"
   basemap_reclass_file: "Datasets/Basemap_all_cat_reclass_SN_05_2023.csv"
   subclasses_file: "Datasets/Subclasses.tif"
   markblokkort_file: "Datasets/Rast_markblokkort_Croped.tif"
@@ -16,7 +16,7 @@ params:
   basemap_version: "03"
   intermediate_dir: "Intermediates/Legacy"
   checkpoint_revision: "national-v2"
-  input_fingerprint: "metadata"
+  input_fingerprint: "md5"
   run_checkpoint_smoke_test: true
   forest_nature_rule: "subclasses_skovnatur"
   classification_status: "legacy"
@@ -700,9 +700,12 @@ audit <- checkpoint_stage(
   inputs = list(national = checkpoint_ref("08_landuse_denmark"),
                 agriculture = checkpoint_ref("03_agriculture_mask"),
                 subclasses = checkpoint_ref("02_subclasses_aligned"),
-                basemap = source_signatures$basemap, rat = rat, legend = landuse_legend),
+                basemap = source_signatures$basemap, rat = rat, legend = landuse_legend,
+                version = params$basemap_version, sample_cells = params$sample_cells),
   build = function() validate_landuse(landuse, basemap_template, agriculture_mask,
-                                      subclasses, rat, landuse_legend),
+                                      subclasses, rat, landuse_legend,
+                                      background_code = if (params$basemap_version == "05") 0L else integer(),
+                                      verify_vat_counts = params$sample_cells == 0L),
   helpers = list(validate_landuse)
 )
 validation_audit <- audit$validation

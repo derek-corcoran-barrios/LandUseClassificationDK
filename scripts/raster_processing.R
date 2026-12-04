@@ -44,7 +44,8 @@ rasterize_mark <- function(path, template, field) {
 
 # Validate the output independently by rebuilding each cell's expected class
 # from the detailed raster, the two aligned overlays and the lookup table.
-validate_landuse <- function(output, base, agriculture, subclasses, vat, legend) {
+validate_landuse <- function(output, base, agriculture, subclasses, vat, legend,
+                             background_code = integer(), verify_vat_counts = TRUE) {
   stopifnot(terra::compareGeom(output, base, agriculture, subclasses))
   v <- vat$Value
   stopifnot(all(v == as.integer(v)), min(v) >= 0, max(v) < 1e6)
@@ -64,16 +65,20 @@ validate_landuse <- function(output, base, agriculture, subclasses, vat, legend)
   for (x in paths) terra::readStart(x)
   on.exit(for (x in paths) terra::readStop(x))
   counts <- numeric(nrow(legend))
-  n_domain <- n_missing <- n_outside <- n_wrong <- n_invalid <- 0
+  n_domain <- n_missing <- n_outside <- n_wrong <- n_invalid <- n_background <- 0
   n_agri <- n_skovnatur <- n_nature_over_agri <- n_agri_over_urban <- n_agri_over_forest <- 0
   for (row in seq.int(1L, nrow(base), by = 64L)) {
     n <- min(64L, nrow(base) - row + 1L)
     observed <- terra::readValues(output, row = row, nrows = n)
     value <- terra::readValues(base, row = row, nrows = n)
     vat_row <- index[value + 1L]
-    if (length(vat_row) != length(value) || any(!is.na(value) & is.na(vat_row))) {
-      stop("Detailed raster contains values absent from the source VAT")
+    if (length(vat_row) != length(value)) stop("Unexpected negative detailed raster value")
+    unknown <- value[!is.na(value) & is.na(vat_row)]
+    if (!all(unknown %in% background_code)) {
+      stop("Detailed raster contains values absent from the source VAT: ",
+           paste(head(unique(unknown[!unknown %in% background_code])), collapse = ", "))
     }
+    n_background <- n_background + length(unknown)
     role <- fallback[vat_row]
     valid <- which(role > 0L)
     present <- !is.na(observed[valid])
@@ -101,10 +106,18 @@ validate_landuse <- function(output, base, agriculture, subclasses, vat, legend)
   }
   stopifnot(n_domain > 0, n_domain == sum(counts), n_missing == 0, n_outside == 0,
             n_wrong == 0, n_invalid == 0)
+  expected_domain <- sum(vat$Count[vat$aggregate_role != "Outside_domain"])
+  if (verify_vat_counts && n_domain != expected_domain) {
+    stop("Classified area differs from source VAT: expected ", expected_domain, " cells, found ", n_domain)
+  }
+  if (verify_vat_counts && length(background_code) && n_background != terra::ncell(base) - sum(vat$Count)) {
+    stop("Basemap background count differs from the raster grid minus the VAT footprint")
+  }
   cell_m2 <- prod(terra::res(base))
   list(validation = data.frame(national_cells = n_domain, missing_cells_inside_domain = n_missing,
                                populated_cells_outside_domain = n_outside, wrong_priority_cells = n_wrong,
-                               invalid_class_cells = n_invalid, native_geometry_and_crs = TRUE),
+                               invalid_class_cells = n_invalid, native_geometry_and_crs = TRUE,
+                               source_background_cells_without_vat_row = n_background),
        source = data.frame(agricultural_mask_cells_in_domain = n_agri,
                            skovnatur_cells_in_domain = n_skovnatur,
                            nature_over_agriculture_cells = n_nature_over_agri,

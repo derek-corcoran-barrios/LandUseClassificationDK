@@ -76,6 +76,8 @@ Rscript --vanilla -e 'rmarkdown::render("README.Rmd", output_file = "README.md")
 
 ## National maps, areas and validation
 
+See [the national build report](docs/run_report.md) for reproduction and temporal comparison results.
+
 ```{r results, echo=FALSE, results='asis'}
 paths <- c("FinalLayers/Legacy", "FinalLayers/Basemap03", "FinalLayers/Provisional/Basemap04", "FinalLayers/Provisional/Basemap05")
 labels <- c("Basemap03 legacy", "2018 matched", "2021 provisional", "2024 provisional")
@@ -94,7 +96,7 @@ if (any(complete)) {
 } else {
   cat("Once built, each output folder contains the raster, category legend, area statistics in hectares and square kilometres, metadata, validation and the reproducible build report.\n")
 }
-map <- "FinalLayers/Comparisons/NationalMaps.png"
+map <- "docs/figures/NationalMaps.png"
 if (file.exists(map)) cat("\n![National land-use classifications by reference year](", map, ")\n", sep = "")
 ```
 

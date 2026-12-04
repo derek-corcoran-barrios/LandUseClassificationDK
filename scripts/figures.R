@@ -19,11 +19,11 @@ labels <- c("Forest, dry, poor", "Forest, wet, poor", "Forest, dry, rich", "Fore
             "Agriculture", "Urban", "Production forest", "Other")
 years <- vapply(sections, function(x) as.character(x$meta$basemap$year), character(1))
 status <- vapply(sections, function(x) x$meta$status, character(1))
-mapnames <- ifelse(status == "legacy", paste(years, "legacy"), years)
+mapnames <- ifelse(status %in% c("legacy", "provisional"), paste0(years, " (", status, ")"), years)
 header <- if (any(status == "provisional")) "Denmark land use | provisional crosswalks" else "Denmark land use"
 map_panel <- function() {
-  layout(rbind(seq_along(sections), rep(length(sections) + 1L, length(sections))), heights = c(5, 1))
-  par(oma = c(1, 0, 3, 0), mar = c(0.5, 0.4, 2, 0.4))
+  layout(rbind(seq_along(sections), rep(length(sections) + 1L, length(sections))), heights = c(5, 1.3))
+  par(oma = c(1.8, 0, 3, 0), mar = c(0.4, 0.4, 2, 0.4))
   for (i in seq_along(sections)) {
     x <- sections[[i]]$raster
     plot(x, maxcell = 1000000, type = "classes", col = colours, legend = FALSE, axes = FALSE,
@@ -36,17 +36,18 @@ map_panel <- function() {
       text(849000, 6396000, "N", cex = 0.72)
     }
   }
+  par(mar = rep(0, 4), xpd = NA)
   plot.new()
-  legend("center", legend = labels, fill = colours, ncol = 3, bty = "n", cex = 0.8)
+  legend("center", legend = labels, fill = colours, ncol = 3, bty = "n", cex = 0.85, y.intersp = 0.9)
   mtext(header, outer = TRUE, line = 1, cex = 1.2, font = 2)
-  mtext("10 m source grids  |  Common Skovnatur overlay  |  Basemap and SGAV Markblokke", side = 1,
-        outer = TRUE, line = 0, cex = 0.62, col = "#46535B")
+  mtext("10 m source grids  |  Common Skovnatur overlay  |  Basemap (Gregor Levin, Aarhus University) and SGAV Markblokke", side = 1,
+        outer = TRUE, line = 0.35, cex = 0.56, col = "#46535B")
 }
 width <- max(7, 4.1 * length(sections))
-grDevices::cairo_pdf(file.path(out, "NationalMaps.pdf"), width = width, height = 6)
+grDevices::cairo_pdf(file.path(out, "NationalMaps.pdf"), width = width, height = 6.4)
 map_panel()
 dev.off()
-grDevices::png(file.path(out, "NationalMaps.png"), width = width, height = 6, units = "in", res = 250, type = "cairo")
+grDevices::png(file.path(out, "NationalMaps.png"), width = width, height = 6.4, units = "in", res = 250, type = "cairo")
 map_panel()
 dev.off()
 summary <- do.call(rbind, lapply(seq_along(sections), function(i) {
@@ -59,14 +60,20 @@ write.csv(data.frame(year = years, status = status, total_existing_nature_km2 = 
           file.path(out, "TotalNature.csv"), row.names = FALSE)
 year_colours <- c("#576570", "#39807F", "#926441", "#A34F54")[seq_along(sections)]
 area_panel <- function() {
-  par(mfrow = c(2, 1), oma = c(0, 0, 3, 0))
+  layout(matrix(1:3, ncol = 1), heights = c(4.2, 3.2, 0.55))
+  par(oma = c(0, 0, 3, 0))
   for (ids in list(8:1, 12:9)) {
-    par(mar = c(4, 12, 2, 2))
+    par(mar = c(3.8, 12, 2, 2))
+    ticks <- pretty(c(0, max(areas[ids, ])))
     barplot(t(areas[ids, , drop = FALSE]), horiz = TRUE, beside = TRUE, las = 1,
             col = year_colours, border = NA, names.arg = labels[ids], xlab = "Area (km²)",
-            main = if (max(ids) == 8L) "Terrestrial nature" else "Other land uses",
-            legend.text = mapnames, args.legend = list(x = "bottomright", bty = "n", cex = 0.84))
+            xlim = c(0, max(ticks)), axes = FALSE,
+            main = if (max(ids) == 8L) "Terrestrial nature" else "Other land uses")
+    axis(1, at = ticks, labels = format(ticks, big.mark = ",", trim = TRUE))
   }
+  par(mar = rep(0, 4), xpd = NA)
+  plot.new()
+  legend("center", legend = mapnames, fill = year_colours, horiz = TRUE, bty = "n", cex = 0.88)
   mtext(header, outer = TRUE, line = 1, cex = 1.14, font = 2)
 }
 grDevices::cairo_pdf(file.path(out, "ClassAreaComparison.pdf"), width = 10, height = 8.5)
@@ -76,3 +83,25 @@ grDevices::png(file.path(out, "ClassAreaComparison.png"), width = 10, height = 8
                units = "in", res = 250, type = "cairo")
 area_panel()
 dev.off()
+
+# Quantify changed source categories before forest alignment and land-use overlays.
+nature_labels <- sections[[1]]$areas$class[sections[[1]]$areas$role == "nature"]
+candidates <- lapply(seq_along(dirs), function(i) {
+  used <- read.csv(file.path(dirs[i], "Basemap_crosswalk_used.csv"))
+  used <- used[used$SN_ModelClass %in% nature_labels, ]
+  cells <- aggregate(used$Count, used[c("SN_ModelClass", "C_01", "C_03")], sum)
+  names(cells)[4] <- "source_cells"
+  data.frame(year = years[i], status = status[i], cells,
+             source_area_km2 = cells$source_cells * prod(terra::res(sections[[i]]$raster)) / 1e6)
+})
+write.csv(do.call(rbind, candidates), file.path(out, "NatureCandidateSources.csv"), row.names = FALSE)
+
+if (sections[[1]]$meta$basemap$version == "03") {
+  grid <- sections[[1]]$raster
+  jsonlite::write_json(list(reference = basename(terra::sources(grid)),
+                            extent = setNames(as.vector(terra::ext(grid)), c("xmin", "xmax", "ymin", "ymax")),
+                            rows = nrow(grid), columns = ncol(grid), resolution_metres = terra::res(grid),
+                            CRS_WKT = terra::crs(grid), method = "nearest-neighbour",
+                            domain = "Include coverage differences as a separate outside-or-missing state"),
+                       file.path(out, "ComparisonGrid.json"), auto_unbox = TRUE, pretty = TRUE)
+}
