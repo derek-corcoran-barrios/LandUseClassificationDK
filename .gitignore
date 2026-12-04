@@ -1,0 +1,13 @@
+Datasets/*
+!Datasets/README.md
+!Datasets/Basemap_all_cat_reclass_SN_05_2023.csv
+!Datasets/Basemap_all_cat_reclass_SN_05_2023_no_duplicates.csv
+Crosswalks/*_review.csv
+FinalLayers/*
+!FinalLayers/README.md
+Intermediates/
+*.html
+.Rhistory
+.RData
+.Rproj.user/
+.Renviron

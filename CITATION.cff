@@ -1,0 +1,25 @@
+cff-version: 1.2.0
+message: "If you use this repository, please cite it using the metadata in this CITATION.cff file."
+title: "LandUseClassificationDK: Harmonised terrestrial nature and land-use classification for Denmark"
+abstract: >-
+  Reproducible R workflow for deriving a national 10 m land-use classification
+  with eight ecological terrestrial nature classes, agriculture, urban,
+  production forest and other land. The planned series uses Basemap03 (2018),
+  Basemap04 (2021) and Basemap05 (2024), with version-specific reviewed crosswalks.
+authors:
+  - family-names: Corcoran
+    given-names: Derek
+  - family-names: Normand
+    given-names: Signe
+  - family-names: Pedersen
+    given-names: Pil Birkefeldt Møller
+version: 0.1.0
+type: dataset
+keywords:
+  - Denmark
+  - land use
+  - land cover
+  - terrestrial nature
+  - Basemap
+  - biodiversity
+  - reproducible research

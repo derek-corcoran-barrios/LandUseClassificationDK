@@ -1,0 +1,2 @@
+# Final geospatial products
+Each build writes a separate Basemap03, Basemap04 or Basemap05 subdirectory containing its categorical 10 m GeoTIFF, category metadata, legend, per-class area and overlap/validation audits, exact crosswalk, parameters and session information. Outputs are ignored by Git; after validation and rights clearance, include the final TIFFs and sidecars in a Zenodo dataset deposit or release assets. No national outputs are bundled in this draft.
