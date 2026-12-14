@@ -1,6 +1,6 @@
 # Assemble a local draft payload using an explicit list of deliverables.
-stage_landuse_release <- function(out = file.path("FinalLayers", paste0("ReleaseDraft-v", solar_version))) {
-  root <- solar_output_root
+stage_landuse_release <- function(out = file.path("FinalLayers", paste0("ReleaseDraft-v", water_version))) {
+  root <- water_output_root
   if (file.exists(out)) stop("Choose a new directory for the release draft")
   map_dirs <- c("Legacy", "Basemap03", "Basemap04", "Basemap05")
   for (i in 3:4) {
@@ -13,13 +13,13 @@ stage_landuse_release <- function(out = file.path("FinalLayers", paste0("Release
   if (!all(file.exists(meta_files))) stop("Complete the national builds before staging the release draft")
   metadata <- lapply(meta_files, jsonlite::read_json)
   if (any(vapply(metadata, function(x) isTRUE(x$sample), logical(1)))) stop("Sample outputs are outside the release draft")
-  if (!all(vapply(metadata[-1], function(x) identical(x$version, solar_version), logical(1)))) {
-    stop("Each map must come from the current solar edition.")
+  if (!all(vapply(metadata[-1], function(x) identical(x$version, water_version), logical(1)))) {
+    stop("Each map must come from the current inland water edition.")
   }
   comparison_sources <- file.path(root, "Comparisons")
   tables <- file.path(comparison_sources, c("2018-2021", "2021-2024", "2018-2024"), "TransitionCounts.csv")
   if (!all(file.exists(tables)) || !file.exists(file.path(comparison_sources, "NationalSummary.csv"))) {
-    stop("Create the v0.2 comparisons before staging the release draft.")
+    stop("Create the current comparisons before staging the release draft.")
   }
   stopifnot(dir.create(out, recursive = TRUE))
   copy_to <- function(files, dir) {
@@ -31,6 +31,7 @@ stage_landuse_release <- function(out = file.path("FinalLayers", paste0("Release
     files <- list.files(map_sources[i], pattern = paste0(
       "^(Landuse_Denmark.*(\\.tif(\\.aux\\.xml)?|_legend\\.csv)|",
       "AreaStatistics\\.csv|Validation\\.csv|SourceAudit\\.csv|SolarTransitions\\.csv|Metadata\\.json|",
+      "WaterTransitions\\.csv|WaterSourceCategories\\.csv|CoverageChanges\\.csv|SolarSourceAudit\\.csv|",
       "MarkblokkeTypes\\.csv|input_provenance\\.csv|sessionInfo\\.txt)$"), full.names = TRUE)
     if (length(files) < 9L) stop("Incomplete map payload: ", map_sources[i])
     copy_to(files, file.path(out, "Maps", map_dirs[i]))
@@ -65,6 +66,6 @@ stage_landuse_release <- function(out = file.path("FinalLayers", paste0("Release
 if (sys.nframe() == 0L) {
   args <- commandArgs(TRUE)
   if (length(args) != 1L) stop("Usage: Rscript scripts/stage_release.R new_output_directory")
-  source("scripts/build_solar.R")
+  source("scripts/build_inland_water.R")
   stage_landuse_release(args[1])
 }

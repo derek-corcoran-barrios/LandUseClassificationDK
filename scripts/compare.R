@@ -10,14 +10,16 @@ compare_landuse <- function(from, to, out, grid = from) {
   terra::terraOptions(memmax = 1, memfrac = 0.15, progress = 0, tempdir = normalizePath(scratch))
   grid <- terra::rast(paths[3])
   a <- terra::rast(paths[1]); b <- terra::rast(paths[2])
-  legend <- c("Outside_or_missing", "ForestDryPoor", "ForestWetPoor", "ForestDryRich", "ForestWetRich",
-              "OpenDryPoor", "OpenWetPoor", "OpenDryRich", "OpenWetRich", "Agriculture", "Urban",
-              "ProductionForest", "Other")
-  has_solar <- function(x) {
+  class_names <- c("Outside_or_missing", "ForestDryPoor", "ForestWetPoor", "ForestDryRich", "ForestWetRich",
+                   "OpenDryPoor", "OpenWetPoor", "OpenDryRich", "OpenWetRich", "Agriculture", "Urban",
+                   "ProductionForest", "Other", "SolarPanels", "InlandWater")
+  last_id <- function(x) {
     categories <- terra::cats(x)[[1]]
-    !is.null(categories) && any(categories[[1]] == 13L & categories[[2]] == "SolarPanels")
+    if (is.null(categories)) return(12L)
+    ids <- match(categories[[2]], class_names) - 1L
+    max(c(12L, ids[which(ids == categories[[1]])]))
   }
-  if (has_solar(a) || has_solar(b)) legend <- c(legend, "SolarPanels")
+  legend <- head(class_names, max(last_id(a), last_id(b)) + 1L)
   stride <- length(legend)
   class_ids <- seq.int(0L, stride - 1L)
   outputs <- file.path(out, c("TransitionCounts.csv", "TransitionHectares.csv", "CoverageAndAgreement.csv",
@@ -62,13 +64,19 @@ compare_landuse <- function(from, to, out, grid = from) {
       nr <- out_blocks$nrows[i]
       from <- terra::readValues(a, row = row, nrows = nr)
       to <- terra::readValues(b, row = row, nrows = nr)
+      active <- which(!is.na(from) | !is.na(to))
+      differences <- rep(NA_integer_, length(from))
+      counts[1] <- counts[1] + length(from) - length(active)
+      from <- from[active]
+      to <- to[active]
       from[is.na(from)] <- 0L
       to[is.na(to)] <- 0L
       if (any(!from %in% class_ids | !to %in% class_ids)) stop("Unexpected class ID")
       code <- stride * from + to
       counts <- counts + tabulate(code + 1L, nbins = stride^2)
-      code[from == to] <- NA
-      terra::writeValues(difference, code, row, nr)
+      changed <- which(from != to)
+      differences[active[changed]] <- code[changed]
+      terra::writeValues(difference, differences, row, nr)
     }
     list(counts = matrix(counts, nrow = stride, byrow = TRUE, dimnames = list(legend, legend)),
          raster = terra::writeStop(difference))

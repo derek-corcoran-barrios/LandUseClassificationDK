@@ -69,6 +69,20 @@ On the Basemap03 comparison grid, the solar transitions below use the cells clas
 
 Between 2021 and 2024, 1,342.41 ha moved from Agriculture to SolarPanels and 530.75 ha moved from SolarPanels to Agriculture. Both directions are changes in mapped classes. The switch from a dedicated Basemap04 layer to Basemap05 object codes plus Markblokke field-block registration changes which sites the workflow can identify.
 
+## Inland water and common coverage in version 0.3.0
+
+The 14-class edition uses the Basemap05 land and inland-water footprint for all three years. It covers **429,555,144 cells at 10 m**, or **42,955.51 km²**. The previously unassigned terrestrial cells and any other gaps in the annual classification inside this footprint enter Other, unless annual Basemap evidence identifies inland water. The same 2024 coastline and coastal-water exclusions apply across the series.
+
+| Edition | InlandWater (km²) | Other (km²) | Previous coverage gaps filled as Other (km²) |
+|---|---:|---:|---:|
+| 2018 | 1,070.58 | 1,479.75 | 682.83 |
+| 2021 (provisional) | 1,104.72 | 1,406.73 | 690.52 |
+| 2024 (provisional) | 1,124.58 | 1,611.70 | 1,001.19 |
+
+The edition separates mapped inland standing and flowing waters. Water takes priority over overlapping agriculture, urban land, solar panels and production forest. In the 2018 and 2021 maps, 210.81 km² and 219.09 km² respectively moved from the same year's Agriculture class to InlandWater. These are differences between classification rules applied to the same year. `WaterTransitions.csv` records these reassigned cells by previous class. [Inland water and source coverage](../README.md#inland-water-and-national-coverage).
+
+The transition matrices for 2018–2021, 2021–2024 and 2018–2024 each cover all **429,555,144** reference cells. Each pair has zero one-sided coverage differences. `CoverageChanges.csv` records the change from each year's original reporting boundary.
+
 ## Review and publication
 
 The full expert table and the supplied land-use hierarchy remain the reference. The transfer applies the documented bog woodland and alluvial forest source-code aliases. The remaining ecological and domain choices are recorded in [the expert-review issue](https://github.com/derek-corcoran-barrios/LandUseClassificationDK/issues/1). Until review, Basemap04 and Basemap05 are provisional. The [release checklist](release_checklist.md) records rights and deposit requirements. The local metadata draft contains no assigned DOI.

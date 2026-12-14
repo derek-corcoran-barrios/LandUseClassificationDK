@@ -5,9 +5,9 @@
 
 **Derek Corcoran · Pil Birkefeldt Møller Pedersen · Signe Normand**
 
-Development version 0.2.0 adds a separate solar panels class to the 10 m
-Denmark land-use series for Basemap03 (2018), Basemap04 (2021) and
-Basemap05 (2024). The 2021 and 2024 ecological crosswalks are
+Development version 0.3.0 adds inland water and a common Danish
+reporting footprint to the 10 m series for Basemap03 (2018), Basemap04
+(2021) and Basemap05 (2024). The 2021 and 2024 ecological crosswalks are
 provisional until expert review. The common forest-nature overlay
 represents mixed source dates in all three maps.
 
@@ -23,28 +23,55 @@ excluded-habitat appendix](docs/methodology.md).
 
 |  ID | Class         |  ID | Class            |
 |----:|---------------|----:|------------------|
-|   1 | ForestDryPoor |   7 | OpenDryRich      |
-|   2 | ForestWetPoor |   8 | OpenWetRich      |
-|   3 | ForestDryRich |   9 | Agriculture      |
-|   4 | ForestWetRich |  10 | Urban            |
-|   5 | OpenDryPoor   |  11 | ProductionForest |
-|   6 | OpenWetPoor   |  12 | Other            |
+|   1 | ForestDryPoor |   8 | OpenWetRich      |
+|   2 | ForestWetPoor |   9 | Agriculture      |
+|   3 | ForestDryRich |  10 | Urban            |
+|   4 | ForestWetRich |  11 | ProductionForest |
+|   5 | OpenDryPoor   |  12 | Other            |
+|   6 | OpenWetPoor   |  13 | SolarPanels      |
+|   7 | OpenDryRich   |  14 | InlandWater      |
 
-**Nature \> Agriculture \> Urban \> ProductionForest \> Other** is the
-priority hierarchy for the 12-class base maps. The domain mask excludes
-sea, unmapped categories and foreign coverage where identified in the
-source. Inland freshwater remains in the domain and outside the
-ecological classes. ProductionForest is an operational proxy for mapped
-forest left after higher-priority assignments.
+**Nature \> InlandWater \> SolarPanels \> Agriculture \> Urban \>
+ProductionForest \> Other** is the v0.3.0 priority hierarchy.
+ProductionForest is a proxy for mapped forest outside the ecological
+nature classes after the higher-priority layers have been applied.
+`Other` combines the remaining land uses and cells with an unassigned
+use inside the fixed footprint.
+
+## Inland water and national coverage
+
+The blue `InlandWater` class uses ID 14. It groups mapped inland
+standing and flowing waters. The older maps use `C_19` classes `411000`
+(Lake) and `412000` (Stream). Basemap05 uses `C_26` classes `108100`
+(Rivers), `108200` (Canals, ditches and drains), `109101` (Lakes and
+ponds) and `109201` (Artificial reservoirs). The footprint follows the
+final Basemap aggregate in each year. [Basemap03 technical
+report](https://dce2.au.dk/pub/TR159.pdf#page=43) · [Basemap04 technical
+report](https://dce2.au.dk/pub/TR252.pdf#page=38) · [Basemap05 technical
+report](https://dce.au.dk/fileadmin/dce.au.dk/Udgivelser/Tekniske_rapporter_350-400/TR363.pdf).
+
+All three maps use Basemap05’s mapped Danish terrestrial and
+inland-water footprint as a common reporting boundary. It includes known
+terrestrial land with an unassigned use (`C_26=100000`). Marine areas,
+coastal lagoons and intertidal flats are outside this boundary. The
+earlier Basemap grids are retained at 10 m. Cells inside the boundary
+without a usable annual classification become `Other`, unless the year’s
+detailed source identifies inland water. The fixed reference gives all
+three maps a common area denominator. The 2024 shoreline and coastal
+rules therefore apply to the historical maps in this edition.
+
+| Year | Status      | Domain (km²) | Inland water (km²) | Other (km²) | Area filled as Other (km²) |
+|-----:|:------------|-------------:|-------------------:|------------:|---------------------------:|
+| 2018 | harmonised  |     42955.51 |            1070.58 |     1479.75 |                     682.83 |
+| 2021 | provisional |     42955.51 |            1104.72 |     1406.73 |                     690.52 |
+| 2024 | provisional |     42955.51 |            1124.58 |     1611.70 |                    1001.19 |
 
 ## Solar panels in version 0.2.0
 
-The new class uses ID `13`, label `SolarPanels` and colour `#6847A6`.
-The updated hierarchy is **Nature \> SolarPanels \> Agriculture \> Urban
-\> ProductionForest \> Other**. The rule assigns solar within the
-national domain wherever a mapped solar installation overlaps classes
-9–12. It preserves the eight ecological nature classes and the original
-class IDs.
+Version 0.2.0 introduced `SolarPanels` (ID 13, colour `#6847A6`). The
+rule assigns solar within the national domain wherever a mapped solar
+installation overlaps classes 9–12. Version 0.3.0 carries it forward
+with the fixed footprint and inland-water class.
 
 | Reference year | Mapped solar source                                                                                                                                                                                                                                                                                                                                                                              |
 |----------------|--------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|
@@ -165,7 +192,7 @@ save a reviewed `<edition>_approved.csv` as described in the [crosswalk
 guide](Crosswalks/README.md), then run the build with
 `provisional = FALSE`.
 
-### 3. Make the solar edition, comparisons and figures
+### 3. Add solar panels and inland water
 
 After the national builds complete, run these lines in the RStudio
 **Console**. If your source data were downloaded with version 0.1.0,
@@ -176,17 +203,22 @@ sublayers from the existing archives.
 build_solar_landuse("03")
 build_solar_landuse("04", provisional = TRUE)
 build_solar_landuse("05", provisional = TRUE)
-compare_landuse_series(solar = TRUE)
+
+build_inland_water("03")
+build_inland_water("04", provisional = TRUE)
+build_inland_water("05", provisional = TRUE)
+compare_landuse_series(water = TRUE)
 ```
 
-The maps and transition matrices are saved in `FinalLayers/v0.2.0/`.
-Each map includes a `SourceAudit.csv` with the source footprint and any
-overlap with nature or the domain boundary. Its `SolarTransitions.csv`
-shows how much area was reassigned from each 12-class category. The
-comparisons include `SolarTemporalChanges.csv`, which summarises mapped
-solar gains, losses and persistence on common coverage. To regenerate
-the original comparison series, run `compare_landuse_series()`. To
-regenerate this README, open `README.Rmd` and click **Knit** in RStudio.
+The 14-class maps and comparisons are saved in `FinalLayers/v0.3.0/`.
+Each map includes `WaterSourceCategories.csv` for the detailed water
+lookup, `WaterTransitions.csv` for assignments into InlandWater and
+`CoverageChanges.csv` for the effect of fixing the boundary. The
+comparison folder contains temporal transition matrices, maps, class
+areas and solar and water transition summaries. Use
+`compare_landuse_series(solar = TRUE)` for the v0.2.0 series or
+`compare_landuse_series()` for the 12-class series. Open `README.Rmd`
+and click **Knit** to regenerate this README.
 
 ## National maps, areas and validation
 
@@ -208,19 +240,18 @@ alt="National land-use classifications by reference year" />
 reference year</figcaption>
 </figure>
 
-Validation compares the assigned class cell by cell with a calculation
-from the source VAT and both aligned overlays. It checks geometry, class
-IDs, cells missing inside the domain, cells populated outside the domain
-and the priority hierarchy. The completed COG is opened again to verify
-its layout, categories and colour table. Keep the `.tif.aux.xml` with
-the TIFF to preserve GDAL category names.
+The base builds validate each cell against the source VAT and both
+aligned overlays. Later editions compare each cell of the completed map
+with the preceding validated map, the added source masks and the
+applicable domain. These checks cover geometry, class IDs, missing cells
+inside the domain, cells populated outside it and class priority. Keep
+the `.tif.aux.xml` with the TIFF to preserve GDAL category names.
 
-Temporal transition matrices use the Basemap03 comparison grid and
-separate cells classified in just one edition from the common-domain
-analysis. Native area totals reflect each edition’s own domain. The
-common forest constraint, the broader marine coverage of Basemap05, the
-changed aggregate taxonomy and changes in agricultural registration can
-all affect mapped differences. [Temporal
+Temporal transition matrices use the Basemap03 comparison grid. Versions
+through 0.2.0 report coverage differences separately. Version 0.3.0 uses
+the same fixed domain in every map. The common forest constraint,
+differences in source taxonomy and changes in agricultural registration
+can affect mapped transitions on that domain. [Temporal
 methods](docs/methodology.md#spatial-and-temporal-comparison).
 
 ## Citation and release

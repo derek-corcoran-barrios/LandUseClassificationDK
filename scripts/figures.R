@@ -17,6 +17,7 @@ make_landuse_figures <- function(out, dirs) {
               "Open, dry, poor", "Open, wet, poor", "Open, dry, rich", "Open, wet, rich",
               "Agriculture", "Urban", "Production forest", "Other")
   if ("SolarPanels" %in% legend_table$class) labels <- c(labels, "Solar panels")
+  if ("InlandWater" %in% legend_table$class) labels <- c(labels, "Inland water")
   stopifnot(length(labels) == nrow(legend_table))
   years <- vapply(sections, function(x) as.character(x$meta$basemap$year), character(1))
   status <- vapply(sections, function(x) x$meta$status, character(1))

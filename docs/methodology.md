@@ -10,7 +10,7 @@ Signe Normand’s May 2023 Basemap03 assessment supplies the ecological classifi
 4. Production forest uses the edition-specific Basemap forest group when no higher class applies. It is a proxy for residual mapped forest and can include unmanaged stands.
 5. Other includes the remaining national-domain cells. Inland freshwater remains in the domain and outside the ecological classes. Source statements and masks quantify any higher-priority agricultural or urban overlap.
 
-The 12-class base order is **Nature > Agriculture > Urban > ProductionForest > Other**. Version 0.2.0 inserts SolarPanels (13) immediately after nature. The domain mask applies to all groups. The raster uses ID 255 as NoData. Statistics use the projected grid area at 100 m² per cell, equivalent to 0.01 ha. The national denominator is the count of classified cells for each edition.
+The 12-class base order is **Nature > Agriculture > Urban > ProductionForest > Other**. Version 0.2.0 inserts SolarPanels (13) immediately after nature. Version 0.3.0 inserts InlandWater (14) between nature and solar. The domain mask applies to all groups. The raster uses ID 255 as NoData. Statistics use the projected grid area at 100 m² per cell, equivalent to 0.01 ha.
 
 ## Basemap lineage and aggregate codes
 
@@ -34,6 +34,12 @@ The 2018, 2021 and 2024 archives all use `MB_TYPE` and contain `OMD` (rotational
 
 The [source table in the README](../README.md#solar-panels-in-version-020) identifies edition-specific layers and object codes. The 2018 and 2021 secondary rasters capture mapped solar footprints independently of the primary land-use code. The 2024 footprint pools two explicit detailed-raster objects and the Markblokke `SOL` polygon raster. Shared cells are counted once. Solar candidates outside the national domain or inside ecological nature contribute to source audit totals without changing the map. Every other solar candidate moves to class 13. Whole field blocks can include grass or access routes around the installations, so the resulting area describes mapped facilities. Different input coverage across years limits direct inference of physical expansion.
 
+## Inland water and the fixed reporting boundary
+
+The `InlandWater` category uses the annual Basemap aggregate for lakes and streams in Basemap03 and Basemap04, and for rivers, canals, ditches, drains, lakes, ponds and artificial reservoirs in Basemap05. The lookup is based on the verified aggregate codes for each edition and is saved with the national raster. This represents the mapped open-water footprint at 10 m. Small waterways or coverage beneath higher-priority source objects can be missed. The project keeps InlandWater outside the eight terrestrial ecology classes. [Inland water source codes](../README.md#inland-water-and-national-coverage).
+
+For version 0.3.0 the detailed Basemap05 raster defines the common land and inland-water footprint. The project retains its `100000` unclassified terrestrial cells, and excludes marine areas, coastal lagoons and intertidal flats. The boundary is aligned to the older 10 m grid with nearest-neighbour resampling. An annual classification inside it carries forward from version 0.2.0 unless the inland water rule applies. A cell inside the footprint with a missing annual classification is assigned Other unless the annual source identifies inland water. Cells outside the reference boundary are NoData in all three outputs. Coverage changes against each previous map are reported separately because the baseline shoreline is fixed to the 2024 representation.
+
 ## Forest nature provenance
 
 `Subclasses.tif` is 45,300 columns by 35,400 rows at 10 m in ETRS89 / UTM zone 32N (EPSG:25832). Its bounds are 441000–894000 m east and 6049000–6403000 m north. Its raster attribute table identifies `0 Other`, `1 Open`, `2 So`, `3 Skovnatur`, `4 Drevet Skov`, `5 PGR_in_P3`, `6 PGR_out_of_P3`, and `7 INT_AGG`. The auxiliary XML retains those labels. The GeoTIFFs contain CRS and transforms, so the template world file is unnecessary for alignment.
@@ -46,7 +52,7 @@ Each build accepts an explicit Subclasses path. The default uses the same suppli
 
 ## Spatial and temporal comparison
 
-Native map geometry is preserved. Basemap03 and Basemap04 share the older 10 m grid with a user-defined UTM zone 32 transverse Mercator CRS. Basemap05 uses an EPSG:25832 representation and a wider extent that includes the exclusive economic zone. For comparisons, nearest-neighbour alignment maps each new edition onto the Basemap03 grid. Transition matrices retain a separate outside-or-missing state. Common-domain agreement uses cells classified in both years. National area tables use each edition’s native domain. Changes can reflect mapping, classification, source inputs, farm-block delineation, coverage and coastal treatment as well as land use. Forest-nature changes under a fixed `Skovnatur` gate reflect changes in the ecological Basemap candidate or alignment rather than a reconstruction of historical forest status.
+Native map geometry is preserved. Basemap03 and Basemap04 share the older 10 m grid with a user-defined UTM zone 32 transverse Mercator CRS. Basemap05 uses an EPSG:25832 representation and a wider extent that includes the exclusive economic zone. For comparisons, nearest-neighbour alignment maps each new edition onto the Basemap03 grid. Transition matrices retain a separate outside-or-missing state. Common-domain agreement uses cells classified in both years. Versions through 0.2.0 have edition-specific domain boundaries. Version 0.3.0 uses the same fixed reporting area on all three native grids. Changes can reflect mapping, classification, source inputs and farm-block delineation as well as land use. Forest-nature changes under a fixed `Skovnatur` gate reflect changes in the ecological Basemap candidate or alignment rather than a reconstruction of historical forest status.
 
 ## Appendix of habitats outside the eight ecological classes
 

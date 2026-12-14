@@ -4,7 +4,8 @@ title: "LandUseClassificationDK: Harmonised terrestrial nature and land-use clas
 abstract: >-
   Reproducible R workflow for deriving a national 10 m land-use classification
   with eight ecological terrestrial nature classes, agriculture, urban land,
-  a production-forest proxy, other land and a separate solar panels class.
+  a production-forest proxy, solar panels, inland water and other land.
+  The three national maps use a common land and inland-water footprint.
   The series uses Basemap03 (2018),
   Basemap04 (2021) and Basemap05 (2024), temporally matched Markblokke and a
   common supplementary forest-nature overlay. The newer crosswalks are under review.
@@ -15,7 +16,7 @@ authors:
     given-names: Pil Birkefeldt Møller
   - family-names: Normand
     given-names: Signe
-version: 0.2.0
+version: 0.3.0
 type: dataset
 keywords:
   - Denmark
@@ -25,4 +26,5 @@ keywords:
   - Basemap
   - biodiversity
   - solar energy
+  - inland water
   - reproducible research

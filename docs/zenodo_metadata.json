@@ -6,10 +6,14 @@
     {"name": "Pedersen, Pil Birkefeldt Møller"},
     {"name": "Normand, Signe"}
   ],
-  "description": "<p>National land use in Denmark on 10 m Basemap grids for the 2018, 2021 and 2024 reference years. Version 0.2.0 adds SolarPanels (class 13) for mapped ground-based solar installations. The footprints use dedicated Basemap layers in 2018 and 2021 and explicit Basemap solar categories plus Markblokke SOL field blocks in 2024. The eight ecological terrestrial nature classes retain priority where mapped footprints overlap. Agriculture uses the annual Markblokke archives. Forest nature requires a matching ecological forest class and a supplementary Skovnatur overlay of a common vintage. The 2021 and 2024 crosswalks remain provisional pending expert review. The deposit is designed to include categorical Cloud Optimized GeoTIFFs, legends, source provenance, area statistics, validation and reproducibility documentation. The project software uses the MIT License. Dataset rights are documented separately.</p>",
-  "version": "0.2.0",
+  "description": "<p>National land use in Denmark on 10 m Basemap grids for the 2018, 2021 and 2024 reference years. Version 0.3.0 provides eight ecological terrestrial nature classes plus agriculture, urban land, a production-forest proxy, other land, mapped solar panels and inland water. The three maps share a Danish land and inland-water reporting footprint derived from Basemap05. Other includes cells inside the footprint with an unassigned annual land use. Inland water uses edition-specific Basemap classes. Agriculture uses the annual Markblokke archives, and forest nature requires a matching ecological forest class and a supplementary Skovnatur overlay of a common vintage. The 2021 and 2024 crosswalks remain provisional pending expert review. The deposit is designed to include categorical Cloud Optimized GeoTIFFs, legends, source provenance, area statistics, validation and reproducibility documentation. The project software uses the MIT License. Dataset rights are documented separately.</p>",
+  "version": "0.3.0",
   "language": "eng",
-  "keywords": ["Denmark", "land use", "land cover", "terrestrial nature", "Basemap", "Markblokke", "biodiversity", "solar energy", "Cloud Optimized GeoTIFF"],
+  "locations": [
+    {"place": "Denmark", "description": "Danish land and inland water within the fixed 2024 Basemap05 reporting footprint. Open sea and coastal transitional waters are outside the coverage."}
+  ],
+  "method": "<p>Reclassify the detailed Basemap editions with the documented expert-based ecological crosswalks, annual Markblokke agriculture and a shared Skovnatur forest filter. Apply the edition-specific solar and inland-water codes. Assign every cell inside the fixed Basemap05 terrestrial and inland-water footprint to one of 14 classes. Use Other for annual cells without an assigned class. Compare the three maps at 10 m on the Basemap03 grid and document class areas, coverage and transitions.</p>",
+  "keywords": ["Denmark", "land use", "land cover", "terrestrial nature", "Basemap", "Markblokke", "biodiversity", "solar energy", "inland water", "Cloud Optimized GeoTIFF"],
   "related_identifiers": [
     {"identifier": "10.5281/zenodo.22197260", "relation": "isDerivedFrom", "resource_type": "dataset"},
     {"identifier": "https://envs.au.dk/om-instituttet-1/faglige-omraader/samfund-miljoe-og-ressourcer/arealanvendelse-og-gis/basemap", "relation": "isDerivedFrom", "resource_type": "dataset"},
