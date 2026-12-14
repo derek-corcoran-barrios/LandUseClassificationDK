@@ -1,17 +1,26 @@
 # Assemble a local draft payload using an explicit list of deliverables.
-stage_landuse_release <- function(out = "FinalLayers/ReleaseDraft") {
+stage_landuse_release <- function(out = file.path("FinalLayers", paste0("ReleaseDraft-v", solar_version))) {
+  root <- solar_output_root
   if (file.exists(out)) stop("Choose a new directory for the release draft")
   map_dirs <- c("Legacy", "Basemap03", "Basemap04", "Basemap05")
   for (i in 3:4) {
-    if (!file.exists(file.path("FinalLayers", map_dirs[i], "Metadata.json"))) {
+    if (!file.exists(file.path(root, map_dirs[i], "Metadata.json"))) {
       map_dirs[i] <- file.path("Provisional", map_dirs[i])
     }
   }
-  map_sources <- file.path("FinalLayers", map_dirs)
+  map_sources <- c(file.path("FinalLayers", map_dirs[1]), file.path(root, map_dirs[-1]))
   meta_files <- file.path(map_sources, "Metadata.json")
   if (!all(file.exists(meta_files))) stop("Complete the national builds before staging the release draft")
   metadata <- lapply(meta_files, jsonlite::read_json)
   if (any(vapply(metadata, function(x) isTRUE(x$sample), logical(1)))) stop("Sample outputs are outside the release draft")
+  if (!all(vapply(metadata[-1], function(x) identical(x$version, solar_version), logical(1)))) {
+    stop("Each map must come from the current solar edition.")
+  }
+  comparison_sources <- file.path(root, "Comparisons")
+  tables <- file.path(comparison_sources, c("2018-2021", "2021-2024", "2018-2024"), "TransitionCounts.csv")
+  if (!all(file.exists(tables)) || !file.exists(file.path(comparison_sources, "NationalSummary.csv"))) {
+    stop("Create the v0.2 comparisons before staging the release draft.")
+  }
   stopifnot(dir.create(out, recursive = TRUE))
   copy_to <- function(files, dir) {
     if (!length(files) || !all(file.exists(files))) stop("Missing files for ", dir)
@@ -21,19 +30,19 @@ stage_landuse_release <- function(out = "FinalLayers/ReleaseDraft") {
   for (i in seq_along(map_sources)) {
     files <- list.files(map_sources[i], pattern = paste0(
       "^(Landuse_Denmark.*(\\.tif(\\.aux\\.xml)?|_legend\\.csv)|",
-      "AreaStatistics\\.csv|Validation\\.csv|SourceAudit\\.csv|Metadata\\.json|",
+      "AreaStatistics\\.csv|Validation\\.csv|SourceAudit\\.csv|SolarTransitions\\.csv|Metadata\\.json|",
       "MarkblokkeTypes\\.csv|input_provenance\\.csv|sessionInfo\\.txt)$"), full.names = TRUE)
     if (length(files) < 9L) stop("Incomplete map payload: ", map_sources[i])
     copy_to(files, file.path(out, "Maps", map_dirs[i]))
   }
-  comparison_sources <- "FinalLayers/Comparisons"
   comparison_outputs <- list.files(comparison_sources, pattern = "\\.(csv|tif|pdf|png|json)$",
                                     full.names = TRUE, recursive = TRUE)
   for (f in comparison_outputs) {
     relative <- substring(f, nchar(comparison_sources) + 2L)
     copy_to(f, file.path(out, "Comparisons", dirname(relative)))
   }
-  copy_to(c("README.md", "README.Rmd", "CITATION.cff", "LICENSE.md", "build_landuse.Rmd", "run_landuse.R", "LandUseClassificationDK.Rproj"), out)
+  copy_to(c("README.md", "README.Rmd", "CITATION.cff", "LICENSE", "LICENSE.md", "build_landuse.Rmd",
+            "run_landuse.R", "LandUseClassificationDK.Rproj"), out)
   copy_to("Datasets/README.md", file.path(out, "Datasets"))
   copy_to(list.files("scripts", pattern = "\\.R$", full.names = TRUE), file.path(out, "scripts"))
   copy_to(list.files("docs", pattern = "\\.(md|csv|json|txt)$", full.names = TRUE), file.path(out, "docs"))
@@ -56,5 +65,6 @@ stage_landuse_release <- function(out = "FinalLayers/ReleaseDraft") {
 if (sys.nframe() == 0L) {
   args <- commandArgs(TRUE)
   if (length(args) != 1L) stop("Usage: Rscript scripts/stage_release.R new_output_directory")
+  source("scripts/build_solar.R")
   stage_landuse_release(args[1])
 }

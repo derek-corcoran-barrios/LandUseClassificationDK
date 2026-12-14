@@ -13,6 +13,13 @@ compare_landuse <- function(from, to, out, grid = from) {
   legend <- c("Outside_or_missing", "ForestDryPoor", "ForestWetPoor", "ForestDryRich", "ForestWetRich",
               "OpenDryPoor", "OpenWetPoor", "OpenDryRich", "OpenWetRich", "Agriculture", "Urban",
               "ProductionForest", "Other")
+  has_solar <- function(x) {
+    categories <- terra::cats(x)[[1]]
+    !is.null(categories) && any(categories[[1]] == 13L & categories[[2]] == "SolarPanels")
+  }
+  if (has_solar(a) || has_solar(b)) legend <- c(legend, "SolarPanels")
+  stride <- length(legend)
+  class_ids <- seq.int(0L, stride - 1L)
   outputs <- file.path(out, c("TransitionCounts.csv", "TransitionHectares.csv", "CoverageAndAgreement.csv",
                               "AreaDifferences.csv", "Disagreements.tif", "DisagreementLegend.csv", "LargestTransitions.csv"))
   marker <- file.path(out, "complete.rds")
@@ -49,7 +56,7 @@ compare_landuse <- function(from, to, out, grid = from) {
     on.exit({terra::readStop(a); terra::readStop(b)})
     out_blocks <- terra::writeStart(difference, raw_file, datatype = "INT1U", NAflag = 255,
                              gdal = c("TILED=YES", "COMPRESS=DEFLATE"), n = 20)
-    counts <- numeric(169L)
+    counts <- numeric(stride^2)
     for (i in seq_len(out_blocks$n)) {
       row <- out_blocks$row[i]
       nr <- out_blocks$nrows[i]
@@ -57,13 +64,13 @@ compare_landuse <- function(from, to, out, grid = from) {
       to <- terra::readValues(b, row = row, nrows = nr)
       from[is.na(from)] <- 0L
       to[is.na(to)] <- 0L
-      if (any(from < 0L | from > 12L | to < 0L | to > 12L)) stop("Unexpected class ID")
-      code <- 13L * from + to
-      counts <- counts + tabulate(code + 1L, nbins = 169L)
+      if (any(!from %in% class_ids | !to %in% class_ids)) stop("Unexpected class ID")
+      code <- stride * from + to
+      counts <- counts + tabulate(code + 1L, nbins = stride^2)
       code[from == to] <- NA
       terra::writeValues(difference, code, row, nr)
     }
-    list(counts = matrix(counts, nrow = 13L, byrow = TRUE, dimnames = list(legend, legend)),
+    list(counts = matrix(counts, nrow = stride, byrow = TRUE, dimnames = list(legend, legend)),
          raster = terra::writeStop(difference))
   }
   result <- compare_cells(common_a, common_b)
@@ -94,9 +101,9 @@ compare_landuse <- function(from, to, out, grid = from) {
   terra::writeRaster(result$raster, tmp, overwrite = TRUE, filetype = "COG", datatype = "INT1U", NAflag = 255,
               gdal = c("COMPRESS=DEFLATE", "OVERVIEW_RESAMPLING=NEAREST"))
   if (!file.rename(tmp, outputs[5])) stop("Could not finalize the disagreement map")
-  look <- expand.grid(to = 0:12, from = 0:12)
+  look <- expand.grid(to = class_ids, from = class_ids)
   look <- look[look$from != look$to, ]
-  write.csv(data.frame(id = 13L * look$from + look$to,
+  write.csv(data.frame(id = stride * look$from + look$to,
                        from_class = legend[look$from + 1L], to_class = legend[look$to + 1L]),
             outputs[6], row.names = FALSE)
   transitions <- as.data.frame(as.table(counts))

@@ -115,7 +115,11 @@ download_landuse_inputs <- function(editions = c("03", "04", "05"), markblokke =
       }
       sidecars <- c(core, paste0(core, c(".aux.xml", ".vat.dbf", ".vat.cpg", ".xml")),
                     sub("tif$", "tfw", core))
-      entries[tolower(names) %in% sidecars | grepl("(^|_)metadata.*\\.(docx|pdf)$", names, ignore.case = TRUE)]
+      solar <- info$solar_member
+      solar_members <- if (!is.na(solar)) c(solar, paste0(solar, c(".aux.xml", ".vat.dbf", ".vat.cpg", ".xml")),
+                                               sub("tif$", "tfw", solar))
+      entries[tolower(names) %in% sidecars | entries %in% solar_members |
+                grepl("(^|_)metadata.*\\.(docx|pdf)$", names, ignore.case = TRUE)]
     })
     if (!is.null(markblokke)) {
       mark <- mark_info(if (markblokke == "matched") info$year else markblokke)

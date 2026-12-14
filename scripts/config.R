@@ -16,6 +16,8 @@ versions <- data.frame(
   rights = c("Public download; cite Levin (2019); redistribution terms unconfirmed",
              "Public download; cite Levin (2022); redistribution terms unconfirmed",
              "CC BY 4.0; cite Levin (2025) and the Zenodo release"),
+  solar_member = c("basemap03_2018/sub_energy_2018.tif",
+                   "Basemap04_2021/sub_solar_energy_2021.tif", NA_character_),
   md5 = c("0469fed77cd2a7139a0b8b0c907b819d", "fb702eea55e3d46ae3f6e89478f844d2",
           "f97399ed1c31a831121ef3948a5a9368")
 )

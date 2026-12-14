@@ -9,10 +9,15 @@ make_landuse_figures <- function(out, dirs) {
     data <- read.csv(file.path(dir, "AreaStatistics.csv"))
     list(raster = terra::rast(f), areas = data, meta = meta)
   })
-  colours <- sections[[1]]$areas$colour
+  legend_columns <- c("id", "class", "colour")
+  legend_table <- sections[[1]]$areas[legend_columns]
+  stopifnot(all(vapply(sections, function(x) identical(x$areas[legend_columns], legend_table), logical(1))))
+  colours <- legend_table$colour
   labels <- c("Forest, dry, poor", "Forest, wet, poor", "Forest, dry, rich", "Forest, wet, rich",
               "Open, dry, poor", "Open, wet, poor", "Open, dry, rich", "Open, wet, rich",
               "Agriculture", "Urban", "Production forest", "Other")
+  if ("SolarPanels" %in% legend_table$class) labels <- c(labels, "Solar panels")
+  stopifnot(length(labels) == nrow(legend_table))
   years <- vapply(sections, function(x) as.character(x$meta$basemap$year), character(1))
   status <- vapply(sections, function(x) x$meta$status, character(1))
   mapnames <- ifelse(status %in% c("legacy", "provisional"), paste0(years, " (", status, ")"), years)
@@ -52,7 +57,7 @@ make_landuse_figures <- function(out, dirs) {
     cbind(year = years[i], status = status[i], sections[[i]]$areas)
   }))
   write.csv(summary, file.path(out, "NationalSummary.csv"), row.names = FALSE)
-  areas <- vapply(sections, function(x) x$areas$square_kilometres, numeric(12))
+  areas <- vapply(sections, function(x) x$areas$square_kilometres, numeric(length(labels)))
   nature_areas <- colSums(areas[1:8, , drop = FALSE])
   write.csv(data.frame(year = years, status = status, total_existing_nature_km2 = nature_areas),
             file.path(out, "TotalNature.csv"), row.names = FALSE)
@@ -60,7 +65,7 @@ make_landuse_figures <- function(out, dirs) {
   area_panel <- function() {
     layout(matrix(1:3, ncol = 1), heights = c(4.2, 3.2, 0.55))
     par(oma = c(0, 0, 3, 0))
-    for (ids in list(8:1, 12:9)) {
+    for (ids in list(8:1, seq.int(length(labels), 9L))) {
       par(mar = c(3.8, 12, 2, 2))
       ticks <- pretty(c(0, max(areas[ids, ])))
       barplot(t(areas[ids, , drop = FALSE]), horiz = TRUE, beside = TRUE, las = 1,
@@ -81,6 +86,26 @@ make_landuse_figures <- function(out, dirs) {
                  units = "in", res = 250, type = png_type)
   area_panel()
   dev.off()
+
+  if ("SolarPanels" %in% legend_table$class) {
+    solar_hectares <- areas[legend_table$class == "SolarPanels", ] * 100
+    solar_panel <- function() {
+      par(mar = c(4, 4.7, 3.2, 1))
+      upper <- max(1, max(solar_hectares) * 1.17)
+      bars <- barplot(solar_hectares, names.arg = mapnames, col = colours[13], border = NA,
+                      ylim = c(0, upper), las = 1, ylab = "Hectares",
+                      main = "Mapped solar facilities in Denmark")
+      text(bars, solar_hectares + upper * 0.04, format(round(solar_hectares, 1), big.mark = ",", trim = TRUE))
+      mtext("The 2024 estimate includes Markblokke solar field blocks.", side = 1, line = 2.4, cex = 0.8)
+    }
+    pdf_device(file.path(out, "SolarAreaComparison.pdf"), width = 8, height = 4.6)
+    solar_panel()
+    dev.off()
+    grDevices::png(file.path(out, "SolarAreaComparison.png"), width = 8, height = 4.6,
+                   units = "in", res = 250, type = png_type)
+    solar_panel()
+    dev.off()
+  }
 
   # Quantify changed source categories before forest alignment and land-use overlays.
   nature_labels <- sections[[1]]$areas$class[sections[[1]]$areas$role == "nature"]

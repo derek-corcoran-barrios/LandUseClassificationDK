@@ -45,6 +45,30 @@ The detailed source rows explain several large ecological shifts. The area avail
 
 Accepted Markblokke polygons report 2.753 million ha in 2018, 2.735 million ha in 2021 and 2.673 million ha in 2024 before rasterization and priority overlays. The `ING` category alone fell from about 61,583 to 21,464 ha between 2018 and 2024. These administrative areas provide context for the agriculture differences, with polygon overlap, revised field blocks and higher-priority nature all affecting the final raster.
 
+## Solar edition 0.2.0
+
+The solar edition assigns SolarPanels (13) on the same national grids as the 12-class base maps documented above. Mapped solar facilities cover 730.00 ha in 2018, 1,208.46 ha in 2021 and 2,055.93 ha in 2024. The native-grid increase is 478.46 ha from 2018 to 2021 and 847.47 ha from 2021 to 2024.
+
+| Year | SolarPanels (ha) | From Agriculture (ha) | From Urban (ha) | From ProductionForest (ha) | From Other (ha) |
+|---|---:|---:|---:|---:|---:|
+| 2018 | 730.00 | 399.35 | 320.00 | 0.00 | 10.65 |
+| 2021 (provisional) | 1,208.46 | 806.38 | 376.12 | 0.00 | 25.96 |
+| 2024 (provisional) | 2,055.93 | 208.40 | 689.72 | 0.50 | 1,157.31 |
+
+These are transfers from the 12-class map of the same year. The solar rule retained 4.36 ha of ecological nature within the source footprint in 2018, 6.20 ha in 2021 and 6.10 ha in 2024. The 2024 field blocks also overlapped 0.09 ha outside the national domain, which remained excluded.
+
+The explicit Basemap05 cells contributed 881.32 ha of the 2024 solar class. They shared 23.05 ha with Markblokke `SOL`. After removing that overlap and applying the domain and nature rules, Markblokke added 1,174.61 ha. Of that added area, 1,157.31 ha carried the class Other on the 2024 base map. The added field-block source is a major driver of the higher 2024 estimate, and its footprints can include land around the installations. [Solar source definitions](../README.md#solar-panels-in-version-020).
+
+On the Basemap03 comparison grid, the solar transitions below use the cells classified in both years. `SolarTemporalChanges.csv` also reports coverage changes separately.
+
+| Editions | Remained solar (ha) | Entered SolarPanels (ha) | Left SolarPanels (ha) | Net change on common coverage (ha) |
+|---|---:|---:|---:|---:|
+| 2018–2021 | 692.08 | 497.66 | 37.52 | +460.14 |
+| 2021–2024 | 621.97 | 1,410.56 | 582.85 | +827.71 |
+| 2018–2024 | 418.11 | 1,606.98 | 307.58 | +1,299.40 |
+
+Between 2021 and 2024, 1,342.41 ha moved from Agriculture to SolarPanels and 530.75 ha moved from SolarPanels to Agriculture. Both directions are changes in mapped classes. The switch from a dedicated Basemap04 layer to Basemap05 object codes plus Markblokke field-block registration changes which sites the workflow can identify.
+
 ## Review and publication
 
-The full expert table and the supplied land-use hierarchy remain the reference. The transfer applies the documented bog woodland and alluvial forest source-code aliases. The remaining ecological and domain choices are recorded in [the private expert-review issue](https://github.com/derek-corcoran-barrios/LandUseClassificationDK/issues/1). Until review, Basemap04 and Basemap05 are provisional. The [release checklist](release_checklist.md) records rights and deposit requirements. No Zenodo record has been created.
+The full expert table and the supplied land-use hierarchy remain the reference. The transfer applies the documented bog woodland and alluvial forest source-code aliases. The remaining ecological and domain choices are recorded in [the expert-review issue](https://github.com/derek-corcoran-barrios/LandUseClassificationDK/issues/1). Until review, Basemap04 and Basemap05 are provisional. The [release checklist](release_checklist.md) records rights and deposit requirements. The local metadata draft contains no assigned DOI.

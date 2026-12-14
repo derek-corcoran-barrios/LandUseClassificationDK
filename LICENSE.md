@@ -1,6 +1,6 @@
-# Rights and release status
+# Software license and dataset rights
 
-This internal draft has no assigned project license. Code licensing, expert-table redistribution and final raster licensing each require approval from their respective rights holders.
+The [MIT License](LICENSE) covers the original project software and its associated software documentation. Source datasets, expert classifications, derived crosswalks, and map and statistics products have separate rights. The dataset license remains pending the permissions in the table below.
 
 | Material | Current evidence | Open publication question |
 |---|---|---|
@@ -9,6 +9,6 @@ This internal draft has no assigned project license. Code licensing, expert-tabl
 | Markblokke | Annual public downloads from the Danish agricultural authority | Confirm conditions for bulk redistribution and licensing of derivatives |
 | `Subclasses.tif` and original agriculture raster | Supplied for this analysis | Confirm original and contributing dataset rights, including rights for derived results |
 | Expert classification tables | Supplied for reproduction and crosswalk review | Confirm permission to redistribute the tables and derived crosswalks |
-| Repository R code | Internal draft | Confirm the authors’ chosen code license |
+| Project software | MIT License | Confirm the authority to license any employer-owned contributions before publication |
 
 Provider documentation is linked in [the methods](docs/methodology.md). Follow the [release checklist](docs/release_checklist.md) before publishing any files.
