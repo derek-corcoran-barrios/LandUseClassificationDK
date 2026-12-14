@@ -57,7 +57,7 @@ The solar edition assigns SolarPanels (13) on the same national grids as the 12-
 
 These are transfers from the 12-class map of the same year. The solar rule retained 4.36 ha of ecological nature within the source footprint in 2018, 6.20 ha in 2021 and 6.10 ha in 2024. The 2024 field blocks also overlapped 0.09 ha outside the national domain, which remained excluded.
 
-The explicit Basemap05 cells contributed 881.32 ha of the 2024 solar class. They shared 23.05 ha with Markblokke `SOL`. After removing that overlap and applying the domain and nature rules, Markblokke added 1,174.61 ha. Of that added area, 1,157.31 ha carried the class Other on the 2024 base map. The added field-block source is a major driver of the higher 2024 estimate, and its footprints can include land around the installations. [Solar source definitions](../README.md#solar-panels-in-version-020).
+The explicit Basemap05 cells contributed 881.32 ha of the 2024 solar class. They shared 23.05 ha with Markblokke `SOL`. After removing that overlap and applying the domain and nature rules, Markblokke added 1,174.61 ha. Of that added area, 1,157.31 ha carried the class Other on the 2024 base map. The added field-block source is a major driver of the higher 2024 estimate, and its footprints can include land around the installations. [Solar source definitions](../README.md#7-add-mapped-solar-installations).
 
 On the Basemap03 comparison grid, the solar transitions below use the cells classified in both years. `SolarTemporalChanges.csv` also reports coverage changes separately.
 
@@ -79,7 +79,7 @@ The 14-class edition uses the Basemap05 land and inland-water footprint for all 
 | 2021 (provisional) | 1,104.72 | 1,406.73 | 690.52 |
 | 2024 (provisional) | 1,124.58 | 1,611.70 | 1,001.19 |
 
-The edition separates mapped inland standing and flowing waters. Water takes priority over overlapping agriculture, urban land, solar panels and production forest. In the 2018 and 2021 maps, 210.81 km² and 219.09 km² respectively moved from the same year's Agriculture class to InlandWater. These are differences between classification rules applied to the same year. `WaterTransitions.csv` records these reassigned cells by previous class. [Inland water and source coverage](../README.md#inland-water-and-national-coverage).
+The edition separates mapped inland standing and flowing waters. Water takes priority over overlapping agriculture, urban land, solar panels and production forest. In the 2018 and 2021 maps, 210.81 km² and 219.09 km² respectively moved from the same year's Agriculture class to InlandWater. These are differences between classification rules applied to the same year. `WaterTransitions.csv` records these reassigned cells by previous class. [Inland water and source coverage](../README.md#8-add-inland-water-and-fix-the-reporting-footprint).
 
 The transition matrices for 2018–2021, 2021–2024 and 2018–2024 each cover all **429,555,144** reference cells. Each pair has zero one-sided coverage differences. `CoverageChanges.csv` records the change from each year's original reporting boundary.
 

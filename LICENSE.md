@@ -1,6 +1,10 @@
-# Software license and dataset rights
+# Dataset licence and software license
 
-The [MIT License](LICENSE) covers the original project software and its associated software documentation. Source datasets, expert classifications, derived crosswalks, and map and statistics products have separate rights. The dataset license remains pending the permissions in the table below.
+The released LandUseClassificationDK maps, legends and derived area and transition statistics are licensed under the [Creative Commons Attribution 4.0 International licence (CC BY 4.0)](https://creativecommons.org/licenses/by/4.0/) for the rights the project can grant.
+
+When reusing the dataset, credit Derek Corcoran, Pil Birkefeldt Møller Pedersen and Signe Normand, cite the dataset title and version from [CITATION.cff](CITATION.cff), link to the licence and indicate any changes. Retain the source attributions in the [source manifest](docs/source_manifest.csv), including Gregor Levin's Basemap05 v2 [dataset record](https://doi.org/10.5281/zenodo.22197260) and DCE Technical Report 363. The methods describe the reclassification and overlays applied to the source maps.
+
+The [MIT License](LICENSE) covers the original project software and its associated software documentation. The source datasets, supplied rasters and expert tables retain their respective rights. Clearance for redistribution of those materials and for release of any affected derivatives is tracked below.
 
 | Material | Current evidence | Open publication question |
 |---|---|---|

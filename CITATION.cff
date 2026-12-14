@@ -18,6 +18,7 @@ authors:
     given-names: Signe
 version: 0.3.0
 type: dataset
+license: CC-BY-4.0
 keywords:
   - Denmark
   - land use
